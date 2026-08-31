@@ -1,0 +1,108 @@
+{% extends "vendeurs/_vendor_page_base.html" %}
+
+{% block page_title %}Rapport de caisse{% endblock %}
+{% block title_text %}Rapport de caisse{% endblock %}
+{% block subtitle_text %}Vue detaillee de la session ouverte avec les ventes enregistrees et les montants attendus.{% endblock %}
+
+{% block extrahead %}
+  {% if auto_print %}
+  <script>
+    window.addEventListener('load', function () {
+      window.print();
+    });
+  </script>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+  <section class="grid">
+    <article class="panel">
+      <h2>Resume de la session</h2>
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Ouverture</div>
+          <div class="stat-value">{{ caisse.montant_ouverture|floatformat:2 }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Montant encaisse</div>
+          <div class="stat-value">{{ montant_encaissé|floatformat:2 }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Montant attendu</div>
+          <div class="stat-value">{{ montant_attendu|floatformat:2 }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ventes</div>
+          <div class="stat-value">{{ nombre_ventes }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Ouverture session</div>
+          <div class="stat-value" style="font-size: 1.2rem;">{{ caisse.timestamp_ouverture|date:"d/m/Y H:i" }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Statut</div>
+          <div class="stat-value" style="font-size: 1.2rem;">{{ caisse.get_statut_display }}</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2>Repartition par moyen de paiement</h2>
+      {% if paiements %}
+      <table>
+        <thead>
+          <tr>
+            <th>Moyen</th>
+            <th>Transactions</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for paiement in paiements %}
+          <tr>
+            <td>{{ paiement.moyen_paiement }}</td>
+            <td>{{ paiement.count }}</td>
+            <td>{{ paiement.total|floatformat:2 }} FCFA</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Aucun paiement enregistre sur cette session.</div>
+      {% endif %}
+    </article>
+
+    <article class="panel">
+      <h2>Ventes de la session</h2>
+      {% if ventes %}
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Montant</th>
+            <th>Articles</th>
+            <th>Paiement</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vente in ventes %}
+          <tr>
+            <td>{{ vente.date|date:"d/m/Y H:i" }}</td>
+            <td>{{ vente.montant|floatformat:2 }} FCFA</td>
+            <td>{{ vente.nombre_articles }}</td>
+            <td>{{ vente.get_moyen_paiement_display }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Aucune vente rattachee a cette session.</div>
+      {% endif %}
+
+      <div class="action-row">
+        <a href="?print=1" class="btn alt">Imprimer le rapport</a>
+        <a href="/vendeur/caisse/cl%C3%B4ture/" class="btn warning">Passer a la cloture</a>
+      </div>
+    </article>
+  </section>
+{% endblock %}

@@ -1,0 +1,30 @@
+<form method="get" class="admin-filter-toolbar-form">
+  <div class="admin-filter-field">
+    <label for="ventes-start-date">Du</label>
+    <input id="ventes-start-date" type="date" name="start_date" value="{{ start_date|default:'' }}" class="admin-filter-input">
+  </div>
+  <div class="admin-filter-field">
+    <label for="ventes-end-date">Au</label>
+    <input id="ventes-end-date" type="date" name="end_date" value="{{ end_date|default:'' }}" class="admin-filter-input">
+  </div>
+  <div class="admin-filter-field">
+    <label for="ventes-quick-period">Période rapide</label>
+    <select id="ventes-quick-period" name="quick_period" class="admin-filter-select">
+      <option value=""{% if not quick_period %} selected{% endif %}>Toutes les dates</option>
+      <option value="today"{% if quick_period == 'today' %} selected{% endif %}>Aujourd'hui</option>
+      <option value="week"{% if quick_period == 'week' %} selected{% endif %}>Cette semaine</option>
+      <option value="month"{% if quick_period == 'month' %} selected{% endif %}>Ce mois-ci</option>
+      <option value="year"{% if quick_period == 'year' %} selected{% endif %}>Cette année</option>
+    </select>
+  </div>
+  {% for key, value in request.GET.items %}
+    {% if key != 'start_date' and key != 'end_date' and key != 'quick_period' and key != 'p' %}
+      <input type="hidden" name="{{ key }}" value="{{ value }}">
+    {% endif %}
+  {% endfor %}
+  <div class="admin-filter-toolbar-actions">
+    <button type="submit" class="admin-btn admin-btn-primary">Appliquer</button>
+    <a href="{{ request.path }}" class="admin-btn admin-btn-secondary">Effacer</a>
+  </div>
+</form>
+<div class="admin-filter-separator"></div>

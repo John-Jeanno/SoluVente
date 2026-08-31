@@ -1,0 +1,162 @@
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapport techniciens</title>
+  <style>
+    :root {
+      --steel: #2f4858;
+      --mint: #2a9d8f;
+      --sand: #f4efe6;
+      --card: #ffffff;
+      --muted: #697586;
+      --border: #d7dde5;
+      --ink: #132238;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", sans-serif; background: linear-gradient(180deg, #edf3f6 0%, var(--sand) 100%); color: var(--ink); }
+    .page { max-width: 1420px; margin: 0 auto; padding: 24px; }
+    .hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    .hero h1 { margin: 0; font-size: 2.1rem; color: var(--steel); }
+    .hero p { margin: 8px 0 0; color: var(--muted); max-width: 780px; }
+    .toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; background: rgba(255,255,255,0.82); border: 1px solid rgba(19,34,56,0.08); border-radius: 18px; padding: 16px; margin-bottom: 20px; }
+    label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--steel); }
+    input, select, button { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font: inherit; }
+    button { border: none; background: var(--steel); color: #fff; font-weight: 700; cursor: pointer; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .card, .panel { background: var(--card); border: 1px solid rgba(19,34,56,0.08); border-radius: 20px; padding: 18px; box-shadow: 0 14px 36px rgba(19,34,56,0.08); }
+    .card small { color: var(--muted); display: block; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card strong { font-size: 1.5rem; color: var(--steel); }
+    .panel h2 { margin-top: 0; color: var(--steel); }
+    .meta { color: var(--muted); margin-top: -8px; margin-bottom: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #edf1f5; text-align: left; vertical-align: top; }
+    th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .badge { display: inline-block; padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: rgba(42,157,143,0.12); color: var(--mint); }
+    .empty { color: var(--muted); text-align: center; padding: 18px; }
+    .link-btn { display: inline-block; padding: 11px 16px; border-radius: 12px; background: var(--mint); color: #fff; text-decoration: none; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="hero">
+      <div>
+        <div><a href="/entretien/">← Retour tableau de bord</a></div>
+        <h1>Rapport techniciens</h1>
+        <p>Suivi des ordres d'entretien pris en charge par technicien, des urgences traitées, des coûts et des affectations actives.</p>
+      </div>
+      <div>
+        <a href="/admin/entretien/technicien/" class="link-btn">Gérer les techniciens</a>
+      </div>
+    </div>
+
+    <form method="get" class="toolbar">
+      <div>
+        <label for="start_date">Début</label>
+        <input type="date" id="start_date" name="start_date" value="{{ start_date|date:'Y-m-d' }}">
+      </div>
+      <div>
+        <label for="end_date">Fin</label>
+        <input type="date" id="end_date" name="end_date" value="{{ end_date|date:'Y-m-d' }}">
+      </div>
+      <div>
+        <label for="technicien">Technicien</label>
+        <select id="technicien" name="technicien">
+          <option value="">Tous les techniciens</option>
+          {% for technicien in techniciens %}
+          <option value="{{ technicien.id }}" {% if selected_technicien == technicien.id %}selected{% endif %}>{{ technicien.nom_complet }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button type="submit">Actualiser</button>
+      </div>
+    </form>
+
+    <section class="cards">
+      <div class="card"><small>Entretiens du jour</small><strong>{{ stats_jour.nb_entretiens }}</strong></div>
+      <div class="card"><small>Coût du jour</small><strong>{{ stats_jour.cout_total|fcfa_amount }}</strong></div>
+      <div class="card"><small>Entretiens période</small><strong>{{ stats_periode.nb_entretiens }}</strong></div>
+      <div class="card"><small>Urgents période</small><strong>{{ stats_periode.nb_urgents }}</strong></div>
+      <div class="card"><small>Terminés / livrés</small><strong>{{ stats_periode.nb_termines }}</strong></div>
+      <div class="card"><small>Affectations période</small><strong>{{ stats_periode.nb_affectations }}</strong></div>
+      <div class="card"><small>Coût total période</small><strong>{{ stats_periode.cout_total|fcfa_amount }}</strong></div>
+    </section>
+
+    <section class="panel">
+      <h2>Synthèse par technicien</h2>
+      <p class="meta">Ordres pris en charge, urgences, affectations actives et véhicules traités.</p>
+      {% if synthese_techniciens %}
+      <table>
+        <thead>
+          <tr>
+            <th>Technicien</th>
+            <th>Ordres</th>
+            <th>Terminés / livrés</th>
+            <th>Urgents</th>
+            <th>Affectations actives</th>
+            <th>Véhicules</th>
+            <th>Coût total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in synthese_techniciens %}
+          <tr>
+            <td>{{ row.technicien.nom_complet }}</td>
+            <td><span class="badge">{{ row.total_entretiens }}</span></td>
+            <td>{{ row.nb_termines }}</td>
+            <td>{{ row.nb_urgents }}</td>
+            <td>{{ row.affectations_actives }}</td>
+            <td>{{ row.vehicules }}</td>
+            <td>{{ row.cout_total|fcfa_amount }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Aucune activité technicien sur cette période.</div>
+      {% endif %}
+    </section>
+
+    <section class="panel" style="margin-top:20px;">
+      <h2>Détail des affectations</h2>
+      <p class="meta">Historique des affectations technicien sur la période sélectionnée.</p>
+      {% if affectation_rows %}
+      <table>
+        <thead>
+          <tr>
+            <th>Ordre</th>
+            <th>Véhicule</th>
+            <th>Technicien</th>
+            <th>Rôle</th>
+            <th>Début</th>
+            <th>Fin</th>
+            <th>Durée</th>
+            <th>Coût ordre</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for affectation in affectation_rows %}
+          <tr>
+            <td>{{ affectation.entretien.reference }}<br>{{ affectation.entretien.type_entretien.nom }}</td>
+            <td>{{ affectation.entretien.vehicule.immatriculation }}</td>
+            <td>{{ affectation.technicien.nom_complet }}</td>
+            <td>{{ affectation.get_role_display }}</td>
+            <td>{{ affectation.start_time|date:'d/m/Y H:i' }}</td>
+            <td>{% if affectation.end_time %}{{ affectation.end_time|date:'d/m/Y H:i' }}{% else %}En cours{% endif %}</td>
+            <td>{{ affectation.duration_hours|floatformat:2 }} h</td>
+            <td>{{ affectation.entretien.total_cout|fcfa_amount }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Aucune affectation trouvée sur cette période.</div>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>

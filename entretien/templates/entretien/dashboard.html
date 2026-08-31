@@ -1,0 +1,642 @@
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entretien véhicule</title>
+  <style>
+    :root {
+      --ink: #132238;
+      --steel: #2f4858;
+      --amber: #d97706;
+      --mint: #2a9d8f;
+      --sand: #f4efe6;
+      --card: #ffffff;
+      --muted: #697586;
+      --border: #d7dde5;
+      --danger: #b42318;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #edf3f6 0%, var(--sand) 100%);
+      color: var(--ink);
+    }
+    .page { max-width: 1420px; margin: 0 auto; padding: 24px; }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .hero h1 { margin: 0; font-size: 2.2rem; color: var(--steel); }
+    .hero p { margin: 8px 0 0; color: var(--muted); max-width: 820px; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: end;
+      background: rgba(255,255,255,0.82);
+      border: 1px solid rgba(19, 34, 56, 0.08);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    label { display: block; font-size: 0.88rem; font-weight: 700; margin-bottom: 6px; color: var(--steel); }
+    input, select, textarea, button { font: inherit; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary { background: var(--steel); color: #fff; }
+    .btn-accent { background: var(--amber); color: #fff; }
+    .btn-success { background: var(--mint); color: #fff; }
+    .stats, .grid, .split, .triple, .form-grid {
+      display: grid;
+      gap: 16px;
+    }
+    .stats { grid-template-columns: repeat(4, 1fr); margin-bottom: 20px; }
+    .grid { grid-template-columns: 1.2fr 1fr; margin-bottom: 20px; }
+    .split { grid-template-columns: 1fr 1fr; }
+    .triple { grid-template-columns: repeat(3, 1fr); margin-top: 20px; }
+    .form-grid { grid-template-columns: repeat(2, 1fr); }
+    .full { grid-column: 1 / -1; }
+    .card, .panel {
+      background: var(--card);
+      border: 1px solid rgba(19, 34, 56, 0.08);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(19, 34, 56, 0.08);
+    }
+    .card small { display: block; color: var(--muted); margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .card strong { font-size: 1.6rem; color: var(--steel); }
+    .panel h2 { margin-top: 0; color: var(--steel); font-size: 1.2rem; }
+    .meta { color: var(--muted); margin-top: -8px; margin-bottom: 16px; }
+    .message { border-radius: 16px; padding: 14px 16px; margin-bottom: 18px; font-weight: 600; }
+    .message.success { background: #e7f6f4; color: #136f63; }
+    .message.danger { background: #fdecea; color: var(--danger); }
+    .badge { display: inline-block; padding: 6px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: rgba(217, 119, 6, 0.12); color: var(--amber); }
+    .badge.success { background: rgba(42, 157, 143, 0.12); color: var(--mint); }
+    .badge.danger { background: rgba(180, 35, 24, 0.12); color: var(--danger); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid #edf1f5; text-align: left; vertical-align: top; }
+    th { font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .empty { color: var(--muted); text-align: center; padding: 18px; }
+    .inline-form { display: inline-flex; gap: 8px; align-items: center; }
+    .inline-form input { min-width: 180px; }
+    @media (max-width: 1100px) {
+      .stats, .grid, .split, .triple, .form-grid { grid-template-columns: 1fr; }
+      .inline-form { display: grid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="hero">
+      <div>
+        <h1>Entretien véhicule</h1>
+        <p>Planifiez les interventions, affectez les techniciens, suivez les pièces consommées, les fournisseurs atelier et validez les bons de sortie depuis le même écran.</p>
+      </div>
+      <div class="actions">
+        <a href="/admin/entretien/" class="btn btn-primary">Administration entretien</a>
+        <a href="/entretien/rapport-techniciens/" class="btn btn-accent">Rapport techniciens</a>
+        <a href="/admin/achats/supplier/" class="btn btn-success">Fournisseurs atelier</a>
+      </div>
+    </div>
+
+    {% if message %}
+    <div class="message {{ message_type }}">{{ message }}</div>
+    {% endif %}
+
+    <form method="get" class="toolbar">
+      <div>
+        <label for="start_date">Début</label>
+        <input type="date" id="start_date" name="start_date" value="{{ start_date|date:'Y-m-d' }}">
+      </div>
+      <div>
+        <label for="end_date">Fin</label>
+        <input type="date" id="end_date" name="end_date" value="{{ end_date|date:'Y-m-d' }}">
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary">Filtrer la période</button>
+      </div>
+    </form>
+
+    <section class="stats">
+      <div class="card"><small>Entretiens aujourd'hui</small><strong>{{ stats.nb_entretiens_jour }}</strong></div>
+      <div class="card"><small>Coût du jour</small><strong>{{ stats.cout_jour|fcfa_amount }}</strong></div>
+      <div class="card"><small>Entretiens période</small><strong>{{ stats.nb_entretiens_periode }}</strong></div>
+      <div class="card"><small>Coût période</small><strong>{{ stats.cout_periode|fcfa_amount }}</strong></div>
+      <div class="card"><small>Terminés / livrés</small><strong>{{ stats.nb_termines_periode }}</strong></div>
+      <div class="card"><small>Urgents</small><strong>{{ stats.nb_urgents_periode }}</strong></div>
+      <div class="card"><small>Techniciens actifs</small><strong>{{ stats.nb_techniciens }}</strong></div>
+      <div class="card"><small>Affectations actives</small><strong>{{ stats.nb_affectations_actives }}</strong></div>
+      <div class="card"><small>Bons de sortie</small><strong>{{ stats.nb_bons_sortie }}</strong></div>
+      <div class="card"><small>Valeur sorties</small><strong>{{ stats.valeur_bons_sortie|fcfa_amount }}</strong></div>
+      <div class="card"><small>Pièces consommées</small><strong>{{ stats.nb_pieces_consommees }}</strong></div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>Créer un ordre d'entretien</h2>
+        <p class="meta">Enregistrez le véhicule, le type d'intervention, le niveau d'urgence et l'affectation initiale.</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create_entretien">
+          <div class="form-grid">
+            <div class="full">
+              <label for="vehicule_id">Véhicule</label>
+              <select id="vehicule_id" name="vehicule_id" required>
+                <option value="">-- Choisir un véhicule --</option>
+                {% for vehicule in vehicules %}
+                <option value="{{ vehicule.id }}">{{ vehicule.immatriculation }} - {{ vehicule.marque }} {{ vehicule.modele }} - {{ vehicule.proprietaire.nom_complet }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="type_entretien_id">Type d'entretien</label>
+              <select id="type_entretien_id" name="type_entretien_id" required>
+                <option value="">-- Choisir un type --</option>
+                {% for type_entretien in types_entretien %}
+                <option value="{{ type_entretien.id }}">{{ type_entretien.nom }} - {{ type_entretien.get_categorie_display }} - {{ type_entretien.cout_base|fcfa_amount }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="technicien_id">Technicien initial</label>
+              <select id="technicien_id" name="technicien_id">
+                <option value="">-- Aucun technicien initial --</option>
+                {% for technicien in techniciens %}
+                <option value="{{ technicien.id }}">{{ technicien.nom_complet }}{% if technicien.specialite %} - {{ technicien.specialite }}{% endif %}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="role">Rôle</label>
+              <select id="role" name="role">
+                {% for code, label in role_choices %}
+                <option value="{{ code }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="priorite">Priorité</label>
+              <select id="priorite" name="priorite">
+                {% for code, label in priorite_choices %}
+                <option value="{{ code }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="statut">Statut</label>
+              <select id="statut" name="statut">
+                {% for code, label in statut_choices %}
+                <option value="{{ code }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="kilometrage">Kilométrage</label>
+              <input type="number" min="0" id="kilometrage" name="kilometrage" placeholder="Ex: 85000">
+            </div>
+            <div>
+              <label for="date_prevue">Date prévue</label>
+              <input type="date" id="date_prevue" name="date_prevue">
+            </div>
+            <div>
+              <label for="cout_main_oeuvre">Main d'oeuvre</label>
+              <input type="number" step="0.01" id="cout_main_oeuvre" name="cout_main_oeuvre" placeholder="Laisser vide pour coût standard">
+            </div>
+            <div>
+              <label for="cout_pieces">Pièces</label>
+              <input type="number" step="0.01" id="cout_pieces" name="cout_pieces" placeholder="Coût des pièces si connu">
+            </div>
+            <div class="full">
+              <label for="description_panne">Problème signalé</label>
+              <textarea id="description_panne" name="description_panne" placeholder="Description de la panne, symptômes, demande du client..."></textarea>
+            </div>
+            <div class="full">
+              <label for="travaux_effectues">Travaux effectués</label>
+              <textarea id="travaux_effectues" name="travaux_effectues" placeholder="Laisser vide si l'intervention n'a pas encore été réalisée."></textarea>
+            </div>
+            <div class="full">
+              <label for="observations">Observations</label>
+              <textarea id="observations" name="observations" placeholder="Remarques complémentaires, pièces manquantes, validation client..."></textarea>
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-accent">Enregistrer l'ordre</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Affecter un technicien</h2>
+        <p class="meta">Ajoutez un technicien principal ou assistant sur un ordre déjà créé.</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="assign_technicien">
+          <div class="form-grid">
+            <div class="full">
+              <label for="entretien_id">Ordre d'entretien</label>
+              <select id="entretien_id" name="entretien_id" required>
+                <option value="">-- Choisir un ordre --</option>
+                {% for entretien in assignable_entretiens %}
+                <option value="{{ entretien.id }}">{{ entretien.reference }} - {{ entretien.vehicule.immatriculation }} - {{ entretien.type_entretien.nom }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="technicien_assign_id">Technicien</label>
+              <select id="technicien_assign_id" name="technicien_assign_id" required>
+                <option value="">-- Choisir un technicien --</option>
+                {% for technicien in techniciens %}
+                <option value="{{ technicien.id }}">{{ technicien.nom_complet }}{% if technicien.specialite %} - {{ technicien.specialite }}{% endif %}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="assign_role">Rôle</label>
+              <select id="assign_role" name="assign_role">
+                {% for code, label in role_choices %}
+                <option value="{{ code }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="start_time">Début</label>
+              <input type="datetime-local" id="start_time" name="start_time" value="{{ default_assignment_start }}">
+            </div>
+            <div class="full">
+              <label for="assign_notes">Notes</label>
+              <textarea id="assign_notes" name="assign_notes" placeholder="Consignes, rôle spécifique, matériel à prévoir..."></textarea>
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-success">Affecter le technicien</button>
+            </div>
+          </div>
+        </form>
+
+        <h2 style="margin-top:20px;">Affectations actives</h2>
+        <p class="meta">Clôturez une affectation dès que l'intervention est terminée ou transférée.</p>
+        {% if active_assignments %}
+        <table>
+          <thead>
+            <tr>
+              <th>Ordre</th>
+              <th>Technicien</th>
+              <th>Rôle</th>
+              <th>Début</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for affectation in active_assignments %}
+            <tr>
+              <td>{{ affectation.entretien.reference }}<br>{{ affectation.entretien.vehicule.immatriculation }}</td>
+              <td>{{ affectation.technicien.nom_complet }}</td>
+              <td>{{ affectation.get_role_display }}</td>
+              <td>{{ affectation.start_time|date:'d/m/Y H:i' }}</td>
+              <td>
+                <form method="post" class="inline-form">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="cloturer_affectation">
+                  <input type="hidden" name="affectation_id" value="{{ affectation.id }}">
+                  <button type="submit" class="btn btn-primary">Clôturer</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucune affectation active pour le moment.</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="split" style="margin-bottom: 20px;">
+      <div class="panel">
+        <h2>Enregistrer une pièce consommée</h2>
+        <p class="meta">Ajoutez une pièce hors bon de sortie ou pour une régularisation atelier rapide.</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="add_piece">
+          <div class="form-grid">
+            <div class="full">
+              <label for="piece_entretien_id">Ordre d'entretien</label>
+              <select id="piece_entretien_id" name="piece_entretien_id" required>
+                <option value="">-- Choisir un ordre --</option>
+                {% for entretien in assignable_entretiens %}
+                <option value="{{ entretien.id }}">{{ entretien.reference }} - {{ entretien.vehicule.immatriculation }} - {{ entretien.type_entretien.nom }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="produit_id">Pièce / produit</label>
+              <select id="produit_id" name="produit_id" required>
+                <option value="">-- Choisir une pièce --</option>
+                {% for produit in produits %}
+                <option value="{{ produit.id }}">{{ produit.name }}{% if produit.category %} - {{ produit.category.name }}{% endif %}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="fournisseur_id">Fournisseur atelier</label>
+              <select id="fournisseur_id" name="fournisseur_id">
+                <option value="">-- Aucun fournisseur --</option>
+                {% for fournisseur in fournisseurs %}
+                <option value="{{ fournisseur.id }}">{{ fournisseur.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="quantite_piece">Quantité</label>
+              <input type="number" min="1" id="quantite_piece" name="quantite_piece" value="1" required>
+            </div>
+            <div>
+              <label for="prix_unitaire_piece">Prix unitaire</label>
+              <input type="number" step="0.01" min="0" id="prix_unitaire_piece" name="prix_unitaire_piece" placeholder="Laisser vide pour coût produit">
+            </div>
+            <div class="full">
+              <label for="piece_commentaire">Commentaire</label>
+              <textarea id="piece_commentaire" name="piece_commentaire" placeholder="Référence fournisseur, motif de consommation, remplacement, urgence..."></textarea>
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-accent">Ajouter la pièce consommée</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Créer un bon de sortie atelier</h2>
+        <p class="meta">Créez et validez un bon de sortie en une opération. Le stock est décrémenté immédiatement.</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create_bon_sortie">
+          <div class="form-grid">
+            <div class="full">
+              <label for="sortie_entretien_id">Ordre d'entretien</label>
+              <select id="sortie_entretien_id" name="sortie_entretien_id" required>
+                <option value="">-- Choisir un ordre --</option>
+                {% for entretien in assignable_entretiens %}
+                <option value="{{ entretien.id }}">{{ entretien.reference }} - {{ entretien.vehicule.immatriculation }} - {{ entretien.type_entretien.nom }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="sortie_produit_id">Pièce / produit</label>
+              <select id="sortie_produit_id" name="sortie_produit_id" required>
+                <option value="">-- Choisir une pièce --</option>
+                {% for produit in produits %}
+                <option value="{{ produit.id }}">{{ produit.name }}{% if produit.category %} - {{ produit.category.name }}{% endif %}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="entrepot_source_id">Entrepôt source</label>
+              <select id="entrepot_source_id" name="entrepot_source_id" required>
+                <option value="">-- Choisir l'entrepôt --</option>
+                {% for entrepot in entrepots %}
+                <option value="{{ entrepot.id }}">{{ entrepot.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="sortie_fournisseur_id">Fournisseur atelier</label>
+              <select id="sortie_fournisseur_id" name="sortie_fournisseur_id">
+                <option value="">-- Aucun fournisseur --</option>
+                {% for fournisseur in fournisseurs %}
+                <option value="{{ fournisseur.id }}">{{ fournisseur.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="sortie_quantite">Quantité sortie</label>
+              <input type="number" min="1" id="sortie_quantite" name="sortie_quantite" value="1" required>
+            </div>
+            <div>
+              <label for="sortie_prix_unitaire">Prix unitaire</label>
+              <input type="number" step="0.01" min="0" id="sortie_prix_unitaire" name="sortie_prix_unitaire" placeholder="Laisser vide pour coût produit">
+            </div>
+            <div class="full">
+              <label for="sortie_notes">Notes bon de sortie</label>
+              <textarea id="sortie_notes" name="sortie_notes" placeholder="Motif de sortie, urgence atelier, responsable, pièces remises..."></textarea>
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-success">Créer et valider le bon de sortie</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="panel">
+        <h2>Répartition par type</h2>
+        <p class="meta">Volume et charge financière des entretiens sur la période.</p>
+        {% if repartition_types %}
+        <table>
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>Ordres</th>
+              <th>Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in repartition_types %}
+            <tr>
+              <td>{{ row.type_entretien__nom }}</td>
+              <td><span class="badge">{{ row.total }}</span></td>
+              <td>{{ row.montant_total|fcfa_amount }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucun entretien enregistré sur cette période.</div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h2>Performance techniciens</h2>
+        <p class="meta">Nombre d'ordres, urgences et coûts suivis par technicien.</p>
+        {% if performance_techniciens %}
+        <table>
+          <thead>
+            <tr>
+              <th>Technicien</th>
+              <th>Ordres</th>
+              <th>Urgents</th>
+              <th>Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in performance_techniciens %}
+            <tr>
+              <td>{{ row.technicien.nom_complet }}</td>
+              <td><span class="badge success">{{ row.total_entretiens }}</span></td>
+              <td>{% if row.urgents %}<span class="badge danger">{{ row.urgents }}</span>{% else %}0{% endif %}</td>
+              <td>{{ row.montant_total|fcfa_amount }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucune affectation technicien sur cette période.</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="triple">
+      <div class="panel">
+        <h2>Derniers bons de sortie</h2>
+        <p class="meta">Bons validés ou en brouillon avec montant, fournisseur et entrepôt source.</p>
+        {% if recent_bons_sortie %}
+        <table>
+          <thead>
+            <tr>
+              <th>Référence</th>
+              <th>Ordre</th>
+              <th>Entrepôt</th>
+              <th>Fournisseur</th>
+              <th>Statut</th>
+              <th>Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for bon_sortie in recent_bons_sortie %}
+            <tr>
+              <td>{{ bon_sortie.reference }}</td>
+              <td>{{ bon_sortie.entretien.reference }}<br>{{ bon_sortie.entretien.vehicule.immatriculation }}</td>
+              <td>{{ bon_sortie.entrepot_source.name }}</td>
+              <td>{% if bon_sortie.fournisseur %}{{ bon_sortie.fournisseur.name }}{% else %}<span class="meta">Non renseigné</span>{% endif %}</td>
+              <td><span class="badge{% if bon_sortie.statut == statut_bon_sortie_valide %} success{% endif %}">{{ bon_sortie.get_statut_display }}</span></td>
+              <td>{{ bon_sortie.montant_total|fcfa_amount }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucun bon de sortie atelier pour le moment.</div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h2>Pièces consommées récentes</h2>
+        <p class="meta">Suivi des pièces utilisées par entretien avec lien fournisseur et coût unitaire.</p>
+        {% if recent_pieces %}
+        <table>
+          <thead>
+            <tr>
+              <th>Ordre</th>
+              <th>Pièce</th>
+              <th>Qté</th>
+              <th>Fournisseur</th>
+              <th>Bon sortie</th>
+              <th>Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for piece in recent_pieces %}
+            <tr>
+              <td>{{ piece.entretien.reference }}</td>
+              <td>{{ piece.produit.name }}</td>
+              <td>{{ piece.quantite }}</td>
+              <td>{% if piece.fournisseur %}{{ piece.fournisseur.name }}{% else %}<span class="meta">Non renseigné</span>{% endif %}</td>
+              <td>{% if piece.bon_sortie %}{{ piece.bon_sortie.reference }}{% else %}<span class="meta">Hors bon</span>{% endif %}</td>
+              <td>{{ piece.montant_total|fcfa_amount }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucune pièce consommée enregistrée.</div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h2>Référentiels atelier</h2>
+        <p class="meta">Accès direct aux données de base nécessaires à la gestion des pièces et fournisseurs.</p>
+        <table>
+          <tbody>
+            <tr>
+              <td>Produits atelier référencés</td>
+              <td><span class="badge success">{{ produits|length }}</span></td>
+            </tr>
+            <tr>
+              <td>Fournisseurs disponibles</td>
+              <td><span class="badge success">{{ fournisseurs|length }}</span></td>
+            </tr>
+            <tr>
+              <td>Entrepôts utilisables</td>
+              <td><span class="badge success">{{ entrepots|length }}</span></td>
+            </tr>
+          </tbody>
+        </table>
+        <p style="margin-top: 16px;">
+          <a href="/admin/inventaire/product/" class="btn btn-primary">Produits inventaire</a>
+          <a href="/admin/inventaire/stock/" class="btn btn-accent">Stock atelier</a>
+        </p>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top: 20px;">
+      <h2>Derniers ordres d'entretien</h2>
+      <p class="meta">Historique récent avec véhicule, techniciens affectés, coût atelier total et état d'avancement.</p>
+      {% if recent_entretiens %}
+      <table>
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Véhicule</th>
+            <th>Type</th>
+            <th>Techniciens</th>
+            <th>Priorité</th>
+            <th>Statut</th>
+            <th>Coût total</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entretien in recent_entretiens %}
+          <tr>
+            <td>{{ entretien.reference }}</td>
+            <td>{{ entretien.vehicule.immatriculation }}<br>{{ entretien.vehicule.marque }} {{ entretien.vehicule.modele }}</td>
+            <td>{{ entretien.type_entretien.nom }}</td>
+            <td>{% if entretien.techniciens_affectes %}{{ entretien.techniciens_affectes }}{% else %}<span class="meta">Non affecté</span>{% endif %}</td>
+            <td><span class="badge{% if entretien.priorite == 'URGENTE' %} danger{% elif entretien.priorite == 'NORMALE' %} success{% endif %}">{{ entretien.get_priorite_display }}</span></td>
+            <td><span class="badge success">{{ entretien.get_statut_display }}</span></td>
+            <td>{{ entretien.total_cout|fcfa_amount }}<br><span class="meta">Pièces: {{ entretien.total_cout_pieces|fcfa_amount }}</span></td>
+            <td>{{ entretien.date_reception|date:'d/m/Y H:i' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Aucun entretien enregistré pour le moment.</div>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>

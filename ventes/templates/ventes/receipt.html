@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ticket de caisse - {{ sale.id }}</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background: #ececec;
+            font-family: "Courier New", monospace;
+            font-size: 12px;
+            line-height: 1.25;
+            color: #111;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;
+        }
+
+        .actions {
+            width: min(520px, calc(100% - 20px));
+            margin: 0 auto 10px auto;
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            border: 1px solid #111;
+            background: #fff;
+            color: #111;
+            padding: 8px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: #111;
+            color: #fff;
+        }
+
+        .hint {
+            width: min(520px, calc(100% - 20px));
+            margin: 0 auto 8px auto;
+            font-size: 11px;
+            color: #444;
+            text-align: center;
+        }
+
+        .receipt {
+            width: min(520px, calc(100% - 20px));
+            margin: 0 auto;
+            background: #fff;
+            padding: 14px;
+            border: 1px solid #d7d7d7;
+        }
+
+        .center {
+            text-align: center;
+        }
+
+        .separator {
+            border-top: 1px dashed #111;
+            margin: 8px 0;
+        }
+
+        .line {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 6px;
+            margin: 2px 0;
+        }
+
+        .item-name {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+
+        .item-qty {
+            width: 24px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .item-price {
+            width: 120px;
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .total {
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .muted {
+            color: #333;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+                margin: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .receipt {
+                border: none;
+                width: auto;
+                margin: 0;
+                padding: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="hint no-print">La fenetre peut etre fermee apres impression.</div>
+    <div class="actions no-print">
+        <button class="btn btn-primary" type="button" onclick="window.print()">Imprimer</button>
+        <button class="btn" type="button" onclick="window.close()">Fermer</button>
+    </div>
+
+    <div class="receipt">
+        <div class="center">
+            <div><strong>Global Business Company Solution</strong></div>
+            <div>Ticket de caisse #{{ sale.id }}</div>
+            <div>{{ sale.date|date:"d/m/Y H:i" }}</div>
+        </div>
+
+        <div class="separator"></div>
+
+        {% if sale.customer %}
+        <div>Client: {{ sale.customer.name }}</div>
+        {% endif %}
+        {% if sale.vendeur %}
+        <div>Vendeur: {{ sale.vendeur.full_name }}</div>
+        {% endif %}
+
+        <div class="separator"></div>
+
+        {% for item in items %}
+        <div class="line">
+            <span class="item-name">{{ item.product.name }}</span>
+            <span class="item-qty">{{ item.quantity }}</span>
+            <span class="item-price">{{ item.price|floatformat:2 }}</span>
+        </div>
+        {% endfor %}
+
+        <div class="separator"></div>
+
+        <div class="line total">
+            <span class="item-name">TOTAL</span>
+            <span class="item-qty"></span>
+            <span class="item-price">{{ sale.total|floatformat:2 }}</span>
+        </div>
+        <div class="line total">
+            <span class="item-name"></span>
+            <span class="item-qty"></span>
+            <span class="item-price">FCFA</span>
+        </div>
+
+        {% if payment %}
+        <div class="separator"></div>
+        <div><strong>Mode de paiement:</strong> {{ payment_method_label }}</div>
+        {% if payment.phone_number %}
+        <div><strong>Telephone:</strong> {{ payment.phone_number }}</div>
+        {% endif %}
+        {% if payment.transaction_id %}
+        <div><strong>ID transaction:</strong> {{ payment.transaction_id }}</div>
+        {% endif %}
+        {% endif %}
+
+        <div class="separator"></div>
+
+        <div class="center muted">
+            <div>Merci pour votre visite</div>
+            <div>A bientot chez Global Business Company Solution</div>
+            <div>{{ sale.date|date:"d/m/Y H:i:s" }}</div>
+        </div>
+    </div>
+
+    <script>
+        let printTriggered = false;
+
+        function closeAfterPrint() {
+            if (window.opener) {
+                setTimeout(function () {
+                    window.close();
+                }, 200);
+            }
+        }
+
+        window.addEventListener("load", function () {
+            setTimeout(function () {
+                printTriggered = true;
+                window.print();
+            }, 250);
+        });
+
+        window.addEventListener("afterprint", function () {
+            if (printTriggered) {
+                closeAfterPrint();
+            }
+        });
+    </script>
+</body>
+</html>

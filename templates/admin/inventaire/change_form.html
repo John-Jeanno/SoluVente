@@ -1,0 +1,62 @@
+{% extends "admin/change_form.html" %}
+
+{% block admin_change_form_document_ready %}
+{{ block.super }}
+<script>
+	(function() {
+		const purchaseInput = document.getElementById('id_purchase_price');
+		const saleInput = document.getElementById('id_sale_price');
+		const previewValue = document.getElementById('profit-preview-value');
+		const previewHelp = document.getElementById('profit-preview-help');
+
+		if (!purchaseInput || !saleInput || !previewValue) {
+			return;
+		}
+
+		const formatter = new Intl.NumberFormat('fr-FR', {
+			minimumFractionDigits: 2,
+			maximumFractionDigits: 2,
+		});
+
+		const formatAmount = (value) => `${formatter.format(value)} FCFA`;
+
+		const updatePreview = () => {
+			const purchase = Number.parseFloat(purchaseInput.value);
+			const sale = Number.parseFloat(saleInput.value);
+
+			if (Number.isNaN(sale)) {
+				previewValue.textContent = 'Renseignez le prix de vente';
+				previewValue.style.color = '#475569';
+				if (previewHelp) {
+					previewHelp.textContent = 'Le bénéfice sera calculé dès qu\'un prix de vente sera saisi.';
+				}
+				return;
+			}
+
+			if (Number.isNaN(purchase)) {
+				previewValue.textContent = 'Prix d\'achat manquant';
+				previewValue.style.color = '#475569';
+				if (previewHelp) {
+					previewHelp.textContent = `Prix de vente actuel: ${formatAmount(sale)}.`;
+				}
+				return;
+			}
+
+			const profit = sale - purchase;
+			previewValue.textContent = formatAmount(profit);
+			previewValue.style.color = profit < 0 ? '#b91c1c' : '#047857';
+
+			if (previewHelp) {
+				previewHelp.textContent = `Calcul automatique: ${formatAmount(sale)} - ${formatAmount(purchase)}.`;
+			}
+		};
+
+		['input', 'change'].forEach((eventName) => {
+			purchaseInput.addEventListener(eventName, updatePreview);
+			saleInput.addEventListener(eventName, updatePreview);
+		});
+
+		updatePreview();
+	})();
+</script>
+{% endblock %}

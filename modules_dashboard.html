@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord Modules - SoluVente</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .module-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        
+        .module-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card-header {
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .card-header-icon {
+            font-size: 28px;
+        }
+        
+        .card-header-content {
+            flex: 1;
+        }
+        
+        .card-header h3 {
+            margin: 0;
+            font-size: 1.3em;
+        }
+        
+        .card-header p {
+            margin: 5px 0 0 0;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status-development {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-planned {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        .feature-list {
+            list-style: none;
+            margin-bottom: 15px;
+        }
+        
+        .feature-list li {
+            padding: 8px 0;
+            color: #666;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .feature-list li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .feature-list.development li:before {
+            content: "⚙ ";
+            color: #ffc107;
+        }
+        
+        .feature-list.planned li:before {
+            content: "→ ";
+            color: #17a2b8;
+        }
+        
+        .card-footer {
+            padding: 15px 20px;
+            background: #f8f9fa;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            flex: 1;
+            padding: 8px 15px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #764ba2;
+        }
+        
+        .btn-secondary {
+            background: #e9ecef;
+            color: #495057;
+        }
+        
+        .btn-secondary:hover {
+            background: #dee2e6;
+        }
+        
+        .summary {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 12px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .summary-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .summary-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .summary-stat {
+            text-align: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .summary-stat-number {
+            font-size: 2em;
+            font-weight: 700;
+            color: #667eea;
+        }
+        
+        .summary-stat-label {
+            font-size: 0.9em;
+            color: #999;
+            margin-top: 5px;
+        }
+        
+        .summary-text {
+            color: #666;
+            line-height: 1.8;
+        }
+        
+        .timeline {
+            margin-top: 30px;
+            border-left: 3px solid #667eea;
+            padding-left: 20px;
+        }
+        
+        .timeline-item {
+            margin-bottom: 20px;
+            position: relative;
+        }
+        
+        .timeline-item:before {
+            content: "●";
+            position: absolute;
+            left: -28px;
+            color: #667eea;
+            font-size: 1.2em;
+        }
+        
+        .timeline-item strong {
+            color: #333;
+        }
+        
+        .timeline-item em {
+            color: #999;
+            font-style: normal;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 Tableau de Bord Modules SoluVente</h1>
+            <p>Vue d'ensemble des fonctionnalités et statut de développement</p>
+        </div>
+        
+        <div class="modules-grid">
+            <!-- MODULE: Inventaire -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">📦</div>
+                    <div class="card-header-content">
+                        <h3>Inventaire</h3>
+                        <p>Gestion des stocks</p>
+                        <span class="status-badge status-active">✓ Actif</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list">
+                        <li>Multi-entrepôts</li>
+                        <li>Rayons et zones</li>
+                        <li>Catégories produits</li>
+                        <li>Suivi de quantités</li>
+                        <li>Seuils minimum</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="/admin/inventaire/" class="btn btn-primary">Admin</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: Ventes / POS -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">💳</div>
+                    <div class="card-header-content">
+                        <h3>Ventes & POS</h3>
+                        <p>Caisse et transactions</p>
+                        <span class="status-badge status-active">✓ Actif</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list">
+                        <li>Interface POS</li>
+                        <li>Scan code-barres</li>
+                        <li>6 moyens de paiement</li>
+                        <li>Factures & notes</li>
+                        <li>Statistiques ventes</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="/admin/ventes/" class="btn btn-primary">Admin</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: Clients & Fidélité -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">👥</div>
+                    <div class="card-header-content">
+                        <h3>Clients & Fidélité</h3>
+                        <p>Gestion clients et loyauté</p>
+                        <span class="status-badge status-active">✓ Actif</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list">
+                        <li>Profils clients</li>
+                        <li>Tiers de fidélité</li>
+                        <li>Cartes QR dématérialisées</li>
+                        <li>Points bonus</li>
+                        <li>Newsletters ciblées</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="/admin/clients/" class="btn btn-primary">Admin</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: Achats & Fournisseurs -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">📥</div>
+                    <div class="card-header-content">
+                        <h3>Achats & Fournisseurs</h3>
+                        <p>Commandes fournisseurs</p>
+                        <span class="status-badge status-active">✓ Actif</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list">
+                        <li>Base fournisseurs</li>
+                        <li>Commandes d'achat</li>
+                        <li>Prix unitaires</li>
+                        <li>Suivi livraisons</li>
+                        <li>Historique achats</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="/admin/achats/" class="btn btn-primary">Admin</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: Comptabilité -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">📊</div>
+                    <div class="card-header-content">
+                        <h3>Comptabilité</h3>
+                        <p>Écritures et rapports</p>
+                        <span class="status-badge status-active">✓ Actif</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list">
+                        <li>Plan comptable</li>
+                        <li>Grand-livre</li>
+                        <li>Journaux</li>
+                        <li>Rapports financiers</li>
+                        <li>Bilan & P&L</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="/accounting/" class="btn btn-primary">Accès</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: Trésorerie -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">💰</div>
+                    <div class="card-header-content">
+                        <h3>Trésorerie</h3>
+                        <p>Flux de trésorerie</p>
+                        <span class="status-badge status-active">✓ Actif</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list">
+                        <li>Encaissements/Décaissements</li>
+                        <li>Rapports période</li>
+                        <li>Rapprochement bancaire</li>
+                        <li>Prévisions cash-flow</li>
+                        <li>Suivi journalier</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="/tresorerie/" class="btn btn-primary">Tableau de Bord</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: Codes-Barres & RFID -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">🔖</div>
+                    <div class="card-header-content">
+                        <h3>Codes-Barres & RFID</h3>
+                        <p>EAN-13 et étiquettes</p>
+                        <span class="status-badge status-active">✓ Actif</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list">
+                        <li>Génération EAN-13</li>
+                        <li>Étiquettes multi-formats</li>
+                        <li>Impression thermique</li>
+                        <li>Validation checksums</li>
+                        <li>Scanner compatible</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="/codes/" class="btn btn-primary">Gérer</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: API REST -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">🔌</div>
+                    <div class="card-header-content">
+                        <h3>API REST</h3>
+                        <p>Intégrations externes</p>
+                        <span class="status-badge status-active">✓ Actif</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list">
+                        <li>8 endpoints principaux</li>
+                        <li>Filtrage & recherche</li>
+                        <li>Pagination</li>
+                        <li>Authentification</li>
+                        <li>Documentation interactive</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="/api/" class="btn btn-primary">Documentation</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: Exports -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">💾</div>
+                    <div class="card-header-content">
+                        <h3>Exports & Rapports</h3>
+                        <p>Excel & CSV</p>
+                        <span class="status-badge status-active">✓ Actif</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list">
+                        <li>Export produits Excel</li>
+                        <li>Export stock Excel</li>
+                        <li>Export ventes CSV</li>
+                        <li>Formats professionnels</li>
+                        <li>Horodatage automatique</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="/exports/" class="btn btn-primary">Accès</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: E-Commerce / WooCommerce -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">🛒</div>
+                    <div class="card-header-content">
+                        <h3>E-Commerce</h3>
+                        <p>WooCommerce & Web</p>
+                        <span class="status-badge status-planned">→ Planifié</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list planned">
+                        <li>Synchronisation WooCommerce</li>
+                        <li>Sync produits & prix</li>
+                        <li>Gestion commandes online</li>
+                        <li>Inventaire en temps réel</li>
+                        <li>Intégration paiements</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="#" class="btn btn-secondary" disabled>À venir</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: Paiement en Ligne -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">💳</div>
+                    <div class="card-header-content">
+                        <h3>Paiement Ligne</h3>
+                        <p>Stripe & PayPal</p>
+                        <span class="status-badge status-development">⚙ En développement</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list development">
+                        <li>Intégration Stripe</li>
+                        <li>Paiement sécurisé</li>
+                        <li>Suivi transactions</li>
+                        <li>Gestion remboursements</li>
+                        <li>Webhooks Stripe</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="#" class="btn btn-secondary" disabled>En cours</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: Applications Mobiles -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">📱</div>
+                    <div class="card-header-content">
+                        <h3>Applications Mobiles</h3>
+                        <p>iOS & Android</p>
+                        <span class="status-badge status-planned">→ Planifié</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list planned">
+                        <li>App client native</li>
+                        <li>Fidelity card QR</li>
+                        <li>Notifications push</li>
+                        <li>Panier & checkout</li>
+                        <li>Sync offline</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="#" class="btn btn-secondary" disabled>À venir</a>
+                </div>
+            </div>
+            
+            <!-- MODULE: BI & Analytics -->
+            <div class="module-card">
+                <div class="card-header">
+                    <div class="card-header-icon">📈</div>
+                    <div class="card-header-content">
+                        <h3>BI & Analytics</h3>
+                        <p>Dashboards avancés</p>
+                        <span class="status-badge status-development">⚙ En développement</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <ul class="feature-list development">
+                        <li>Dashboards temps réel</li>
+                        <li>Graphiques tendances</li>
+                        <li>Segmentation clients</li>
+                        <li>Analyse prédictive</li>
+                        <li>Export Power BI</li>
+                    </ul>
+                </div>
+                <div class="card-footer">
+                    <a href="#" class="btn btn-secondary" disabled>En cours</a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- SUMMARY SECTION -->
+        <div class="summary">
+            <h2 class="summary-title">📊 Résumé du Projet</h2>
+            
+            <div class="summary-stats">
+                <div class="summary-stat">
+                    <div class="summary-stat-number">9</div>
+                    <div class="summary-stat-label">Modules Actifs</div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-number">2</div>
+                    <div class="summary-stat-label">En Développement</div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-number">3</div>
+                    <div class="summary-stat-label">Planifiés</div>
+                </div>
+                <div class="summary-stat">
+                    <div class="summary-stat-number">100%</div>
+                    <div class="summary-stat-label">Test & Validation</div>
+                </div>
+            </div>
+            
+            <div class="summary-text">
+                <p><strong>SoluVente</strong> est un système complet de gestion pour supermarché. Actuellement, <strong>9 modules sont en production</strong> couvrant l'inventaire, les ventes, la comptabilité, la trésorerie, la gestion clients, les achats, les codes-barres, les API et les exports.</p>
+                
+                <p>Les modules de <strong>paiement en ligne</strong> et <strong>BI/Analytics avancée</strong> sont actuellement en développement. L'<strong>E-Commerce</strong> et les <strong>Applications Mobiles</strong> sont planifiés pour les prochaines phases.</p>
+                
+                <div class="timeline">
+                    <div class="timeline-item">
+                        <strong>Phase 10 (2024)</strong> <em>— Expansion Multi-Module</em><br>
+                        Codes-barres, API REST, Exports
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Phase 11 (Q1 2024)</strong> <em>— Paiements & Analytics</em><br>
+                        Stripe integration, Dashboards avancés
+                    </div>
+                    <div class="timeline-item">
+                        <strong>Phase 12 (Q2 2024)</strong> <em>— E-Commerce & Mobile</em><br>
+                        WooCommerce sync, Applications iOS/Android
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,555 @@
+{% extends "admin/base.html" %}
+{% load i18n admin_urls admin_list admin_sidebar static %}
+
+{% block title %}{{ cl.opts.verbose_name_plural|capfirst }} - SoluVente Admin{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+{{ media }}
+{% include "admin/laverie/_shared_table_style.html" %}
+<style>
+  .changelist-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .changelist-toolbar li {
+    margin: 0;
+  }
+
+  .changelist-toolbar a,
+  .changelist-toolbar .addlink {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.45rem;
+    min-height: 42px;
+    padding: 0 1rem;
+    border-radius: var(--radius);
+    text-decoration: none;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 18px rgba(2, 8, 23, 0.18);
+  }
+
+  .changelist-toolbar a:hover,
+  .changelist-toolbar .addlink:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 12px 24px rgba(2, 8, 23, 0.24);
+  }
+
+  .search-container form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  #toolbar,
+  #changelist-search {
+    width: 100%;
+  }
+
+  #changelist-search > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  #changelist-search label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 0.8rem;
+    background: rgba(14, 165, 233, 0.08);
+    border: 1px solid rgba(14, 165, 233, 0.18);
+  }
+
+  #changelist-search label img {
+    width: 18px;
+    height: 18px;
+    opacity: 0.85;
+  }
+
+  .search-container input[type="text"] {
+    min-width: min(420px, 100%);
+    flex: 1 1 320px;
+    padding: 0.95rem 1rem;
+    border-radius: 0.8rem;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    background: rgba(30, 41, 59, 0.82);
+    color: var(--text-primary);
+  }
+
+  .search-container input[type="submit"],
+  #changelist-search input[type="submit"] {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-sm);
+    padding: 0.85rem 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #searchbar {
+    min-width: min(420px, 100%);
+    flex: 1 1 320px;
+  }
+
+  .search-container .help {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  .app-context-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border-radius: 0.9rem;
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .search-section-title {
+    margin: 0 0 0.85rem;
+    color: var(--text-primary);
+    font-size: 1.05rem;
+    font-weight: 800;
+  }
+
+  .admin-generic-table {
+    table-layout: auto;
+  }
+
+  .admin-generic-table th a {
+    color: var(--primary) !important;
+    text-decoration: none;
+  }
+
+  .admin-generic-table td {
+    font-size: 0.95rem;
+  }
+
+  .admin-generic-table td a {
+    color: var(--text-primary);
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .admin-generic-table td a:hover {
+    color: var(--primary);
+  }
+
+  .admin-generic-table .index-cell {
+    color: var(--text-secondary);
+    font-weight: 700;
+  }
+
+  .actions-cell {
+    white-space: nowrap;
+  }
+
+  .admin-generic-table .action-buttons {
+    justify-content: flex-start;
+  }
+
+  .filters-panel {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 0.9rem;
+  }
+
+  .admin-filter-shell {
+    margin-bottom: 1.5rem;
+    padding: 1.45rem 1.5rem 1.35rem;
+    border-radius: 1.65rem;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    background: rgba(15, 23, 42, 0.92);
+    box-shadow: 0 18px 30px rgba(2, 6, 23, 0.18);
+  }
+
+  .admin-filter-title {
+    margin: 0 0 1.35rem;
+    color: rgba(148, 163, 184, 0.92);
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .admin-filter-separator {
+    height: 1px;
+    margin: 1.3rem 0;
+    background: rgba(148, 163, 184, 0.14);
+  }
+
+  .admin-filter-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.15rem 1rem;
+  }
+
+  .admin-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .admin-filter-field label {
+    color: rgba(148, 163, 184, 0.96);
+    font-size: 0.82rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .admin-filter-select,
+  .admin-filter-input {
+    width: 100%;
+    min-height: 4.2rem;
+    padding: 0 1.2rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    background: rgba(30, 41, 59, 0.92);
+    color: var(--text-primary);
+    font-size: 1rem;
+    box-sizing: border-box;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .admin-filter-select:focus,
+  .admin-filter-input:focus {
+    border-color: rgba(56, 189, 248, 0.72);
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.12);
+  }
+
+  .admin-filter-search-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .admin-filter-search-form {
+    flex: 1 1 440px;
+  }
+
+  .admin-filter-search-box {
+    position: relative;
+    width: min(100%, 820px);
+  }
+
+  .admin-filter-search-box svg {
+    position: absolute;
+    left: 1.1rem;
+    top: 50%;
+    width: 1.3rem;
+    height: 1.3rem;
+    color: rgba(148, 163, 184, 0.72);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .admin-filter-search-box .admin-filter-input {
+    padding-left: 3.35rem;
+  }
+
+  .admin-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+  }
+
+  .admin-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 4.2rem;
+    padding: 0 1.6rem;
+    border-radius: 1rem;
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    text-decoration: none;
+    font-size: 1rem;
+    font-weight: 800;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .admin-btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .admin-btn-primary {
+    color: #fff;
+    border-color: rgba(56, 189, 248, 0.4);
+    background: linear-gradient(135deg, #22c1ff, #0ea5e9);
+    box-shadow: 0 12px 28px rgba(14, 165, 233, 0.26);
+  }
+
+  .admin-btn-secondary {
+    color: rgba(226, 232, 240, 0.92);
+    background: rgba(30, 41, 59, 0.9);
+  }
+
+  .admin-btn-secondary:hover {
+    border-color: rgba(148, 163, 184, 0.34);
+  }
+
+  .admin-filter-toolbar-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    gap: 1rem;
+  }
+
+  .admin-filter-toolbar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.85rem;
+    align-items: end;
+  }
+
+  .admin-filter-toolbar-actions .admin-btn {
+    min-width: 10rem;
+  }
+
+  @media (max-width: 900px) {
+    .admin-filter-shell {
+      padding: 1.2rem;
+      border-radius: 1.25rem;
+    }
+
+    .admin-filter-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .admin-filter-search-form,
+    .admin-filter-search-box {
+      width: 100%;
+    }
+
+    .admin-filter-actions,
+    .admin-filter-toolbar-actions {
+      width: 100%;
+    }
+
+    .admin-filter-actions .admin-btn,
+    .admin-filter-toolbar-actions .admin-btn {
+      flex: 1 1 180px;
+    }
+  }
+
+  .filters-panel details,
+  .filters-panel #changelist-filter {
+    padding: 1rem;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: rgba(15, 23, 42, 0.82);
+  }
+
+  .filters-panel summary,
+  #changelist-filter h2 {
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    cursor: pointer;
+  }
+
+  #changelist-filter ul,
+  #changelist-filter details ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  #changelist-filter li {
+    margin: 0 0 0.5rem;
+  }
+
+  #changelist-filter a {
+    color: var(--text-secondary);
+    text-decoration: none;
+  }
+
+  #changelist-filter a:hover {
+    color: var(--primary);
+  }
+
+  #changelist-form .actions {
+    margin-bottom: 1rem;
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius);
+    background: rgba(15, 23, 42, 0.82);
+    border: 1px solid var(--border);
+  }
+
+  #changelist-form .actions label,
+  #changelist-form .actions span,
+  #changelist-form .actions select,
+  #changelist-form .actions button {
+    margin-right: 0.6rem;
+  }
+
+  #changelist-form .actions button {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 0.55rem 0.9rem;
+    cursor: pointer;
+  }
+
+  .paginator {
+    margin-top: 1rem;
+    color: var(--text-secondary);
+  }
+
+  .paginator a {
+    color: var(--primary);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-header">
+  {% block page_title %}
+  <h1 class="content-title">{{ cl.opts.verbose_name_plural|capfirst }}</h1>
+  {% endblock %}
+  <p class="content-subtitle">
+    {% block content_subtitle %}
+    Gestion complète de vos {{ cl.opts.verbose_name_plural|lower }}
+    {% endblock %}
+  </p>
+</div>
+
+<div class="app-context-pill">📂 {{ cl.opts.app_config.verbose_name|capfirst }}</div>
+
+<div class="content-header" style="margin-bottom: 1.25rem;">
+  {% block content_title %}
+  <h1 class="content-title">📋 Gestion des {{ cl.opts.verbose_name_plural|capfirst }}</h1>
+  {% endblock %}
+  <p class="content-subtitle">
+    {% block result_count_subtitle %}
+    {{ cl.result_count }} résultat{{ cl.result_count|pluralize }}
+    {% if cl.full_result_count != cl.result_count %}sur {{ cl.full_result_count }}{% endif %}
+    {% endblock %}
+  </p>
+</div>
+
+{% block object-tools %}
+<ul class="changelist-toolbar">
+  {% block object-tools-items %}
+    {% if has_add_permission %}
+    <li>
+      <a href="{% url cl.opts|admin_urlname:'add' %}">➕ Ajouter</a>
+    </li>
+    {% endif %}
+  {% endblock %}
+</ul>
+{% endblock %}
+
+{% get_admin_filter_groups cl as admin_filter_groups %}
+{% get_admin_search_placeholder cl as admin_search_placeholder %}
+
+{% block filters %}
+  {% if cl.has_filters or cl.search_fields %}
+  <div class="admin-filter-shell">
+    <h2 class="admin-filter-title">Filtres</h2>
+
+    {% block custom_filter_toolbar %}{% endblock %}
+
+    {% if admin_filter_groups %}
+    <div class="admin-filter-grid">
+      {% for group in admin_filter_groups %}
+      <div class="admin-filter-field">
+        <label for="admin-filter-{{ forloop.counter0 }}">Par {{ group.title }}</label>
+        <select id="admin-filter-{{ forloop.counter0 }}" class="admin-filter-select" onchange="window.location.href = this.value || '{{ request.path }}';">
+          {% for choice in group.choices %}
+          <option value="{{ choice.query_string }}"{% if choice.selected %} selected{% endif %}>{{ choice.display|striptags }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if cl.search_fields %}
+    <div class="admin-filter-separator"></div>
+    <div class="admin-filter-search-row">
+      {% block search %}
+      <form method="get" class="admin-filter-search-form">
+        {% for key, value in request.GET.items %}
+          {% if key != 'q' and key != 'p' %}
+          <input type="hidden" name="{{ key }}" value="{{ value }}">
+          {% endif %}
+        {% endfor %}
+        <div class="admin-filter-search-box">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 1 1-14 0a7 7 0 0 1 14 0Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <input
+            type="search"
+            name="q"
+            value="{{ cl.query }}"
+            class="admin-filter-input"
+            placeholder="{% block search_placeholder %}{{ admin_search_placeholder }}{% endblock %}"
+          >
+        </div>
+      </form>
+      {% endblock %}
+
+      <div class="admin-filter-actions">
+        {% block search_reset_action %}
+        <a href="{{ request.path }}" class="admin-btn admin-btn-secondary">Effacer</a>
+        {% endblock %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  {% endif %}
+{% endblock %}
+
+<div class="card">
+  {% if cl.date_hierarchy %}
+    <div style="margin-bottom: 1rem;">{% date_hierarchy cl %}</div>
+  {% endif %}
+
+  <form id="changelist-form" method="post" novalidate>
+    {% csrf_token %}
+    {% if cl.formset %}
+      {{ cl.formset.management_form }}
+    {% endif %}
+
+    {% if action_form and actions_on_top and cl.result_count %}
+      {% admin_actions %}
+    {% endif %}
+
+    {% block result_list %}
+      {% render_admin_result_table cl %}
+    {% endblock %}
+
+    {% if action_form and actions_on_bottom and cl.result_count %}
+      {% admin_actions %}
+    {% endif %}
+
+    {% include "admin/includes/pagination_with_page_size.html" %}
+  </form>
+</div>
+{% endblock %}

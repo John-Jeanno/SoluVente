@@ -1,0 +1,50 @@
+<div class="table-container">
+  <table class="modern-table admin-generic-table">
+    <thead>
+      <tr>
+        <th style="width: 5%;">#</th>
+        {% for header in headers %}
+          <th{% if header.class_attrib %} {{ header.class_attrib }}{% endif %}>
+            {% if 'action-checkbox-column' in header.class_attrib %}
+              <span style="display: inline-flex; align-items: center; gap: 0.55rem; white-space: nowrap;">
+                {{ header.text|safe }}
+                <span>Selection</span>
+              </span>
+            {% elif header.sortable and header.url_primary %}
+              <a href="{{ header.url_primary }}">{{ header.text|safe }}</a>
+            {% else %}
+              {{ header.text|safe }}
+            {% endif %}
+          </th>
+        {% endfor %}
+        <th style="width: 9%;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in rows %}
+        <tr>
+          <td class="index-cell">{{ row.index }}</td>
+          {% for cell in row.cells %}
+            {{ cell|safe }}
+          {% endfor %}
+          <td class="actions-cell">
+            <div class="action-buttons">
+              {% if row.change_url %}
+                <a class="btn-action edit" href="{{ row.change_url }}" title="Modifier">✎</a>
+              {% endif %}
+              {% if row.delete_url %}
+                <a class="btn-action delete" href="{{ row.delete_url }}" title="Supprimer">🗑</a>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="{{ colspan }}" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+            Aucun élément trouvé
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>

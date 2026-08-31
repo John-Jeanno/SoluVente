@@ -1,0 +1,861 @@
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS Restaurant</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    :root {
+      --primary: #b45309;
+      --primary-dark: #92400e;
+      --secondary: #0f766e;
+      --surface: #fffaf3;
+      --surface-strong: #ffffff;
+      --border: #ecdcc7;
+      --text: #3f2d1f;
+      --muted: #7c6a58;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --shadow: 0 18px 40px rgba(71, 49, 20, 0.08);
+    }
+
+    body {
+      margin: 0;
+      font-family: "Avenir Next", "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(180, 83, 9, 0.12), transparent 24%),
+        radial-gradient(circle at top right, rgba(15, 118, 110, 0.12), transparent 20%),
+        linear-gradient(180deg, #fffdf8 0%, #fff6ea 100%);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+      padding: 1.1rem 1.5rem;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.6rem;
+      letter-spacing: -0.03em;
+    }
+
+    .header-subtitle {
+      margin-top: 0.35rem;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem;
+      border-radius: 999px;
+      background: #f5e7d7;
+      border: 1px solid var(--border);
+      gap: 0.25rem;
+    }
+
+    .mode-switch-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 118px;
+      padding: 0.65rem 1rem;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .mode-switch-link.active {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: white;
+      box-shadow: 0 10px 18px rgba(180, 83, 9, 0.22);
+    }
+
+    .header-link-btn,
+    .vendor-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.72rem 1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .header-link-btn {
+      background: linear-gradient(135deg, #dc2626, #b91c1c);
+      color: white;
+      box-shadow: 0 10px 18px rgba(185, 28, 28, 0.18);
+    }
+
+    .vendor-badge {
+      background: linear-gradient(135deg, var(--secondary), #115e59);
+      color: white;
+    }
+
+    .page {
+      max-width: 1680px;
+      margin: 0 auto;
+      padding: 1.25rem;
+    }
+
+    .alert {
+      margin-bottom: 1rem;
+      padding: 0.95rem 1rem;
+      border-radius: 16px;
+      border: 1px solid #d9c1a4;
+      background: #fff4e5;
+      color: #8a4b10;
+      box-shadow: var(--shadow);
+    }
+
+    .alert-success {
+      background: #ecfdf3;
+      border-color: #b7efca;
+      color: #166534;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(360px, 0.9fr);
+      gap: 1rem;
+      align-items: start;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1rem 1.15rem;
+      background: linear-gradient(135deg, rgba(180, 83, 9, 0.95), rgba(217, 119, 6, 0.88));
+      color: white;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .card-body {
+      padding: 1rem;
+    }
+
+    .category-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin-bottom: 1rem;
+    }
+
+    .category-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.6rem 0.95rem;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      background: #fff8ef;
+      border: 1px solid var(--border);
+    }
+
+    .category-chip.active {
+      background: #2b2017;
+      color: white;
+      border-color: #2b2017;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+    }
+
+    .product-card-form {
+      margin: 0;
+    }
+
+    .product-card {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      background: var(--surface-strong);
+      overflow: hidden;
+      padding: 0;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      box-shadow: 0 10px 24px rgba(89, 53, 18, 0.06);
+      text-align: left;
+    }
+
+    .product-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 30px rgba(89, 53, 18, 0.12);
+      border-color: #d8a56c;
+    }
+
+    .product-card[disabled] {
+      cursor: not-allowed;
+      opacity: 0.55;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .product-media {
+      aspect-ratio: 1.1 / 1;
+      background: linear-gradient(135deg, #f6eadb, #fffefb);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .product-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .product-placeholder {
+      font-size: 2.2rem;
+      color: #d97706;
+    }
+
+    .product-content {
+      padding: 0.95rem;
+    }
+
+    .product-category {
+      display: inline-block;
+      margin-bottom: 0.6rem;
+      padding: 0.28rem 0.55rem;
+      border-radius: 999px;
+      background: #fff3e1;
+      color: #b45309;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .product-name {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .product-description {
+      margin: 0.5rem 0 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+      min-height: 2.5em;
+    }
+
+    .product-footer {
+      margin-top: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .product-price {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .product-add {
+      border: none;
+      border-radius: 999px;
+      padding: 0.55rem 0.8rem;
+      font-weight: 800;
+      background: #fff0db;
+      color: #9a3412;
+      cursor: pointer;
+    }
+
+    .cart-list {
+      display: grid;
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .cart-item {
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      background: #fffdf9;
+      padding: 0.9rem;
+    }
+
+    .cart-item-header {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .cart-item-name {
+      margin: 0;
+      font-weight: 800;
+    }
+
+    .cart-item-price {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-top: 0.25rem;
+    }
+
+    .cart-item-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.6rem;
+      align-items: center;
+    }
+
+    .cart-item-actions input,
+    .payment-panel input,
+    .payment-panel select,
+    .notes-field textarea {
+      width: 100%;
+      padding: 0.7rem 0.8rem;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    .cart-item-actions button,
+    .checkout-btn,
+    .clear-btn,
+    .print-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 0.82rem 1rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--secondary), #115e59);
+      color: white;
+      box-shadow: 0 14px 24px rgba(15, 118, 110, 0.18);
+    }
+
+    .clear-btn {
+      width: 100%;
+      background: #fee2e2;
+      color: #991b1b;
+      margin-top: 0.75rem;
+    }
+
+    .print-btn {
+      margin-top: 0.75rem;
+      background: #dcfce7;
+      color: #166534;
+      width: 100%;
+    }
+
+    .remove-btn {
+      background: #fff1f2;
+      color: #b91c1c;
+    }
+
+    .summary {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: 18px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.55rem;
+      font-weight: 700;
+    }
+
+    .summary-row.total {
+      margin-top: 0.75rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid #f5c998;
+      font-size: 1.08rem;
+      color: var(--primary-dark);
+    }
+
+    .payment-panel {
+      display: grid;
+      gap: 0.85rem;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.6rem;
+    }
+
+    .payment-btn {
+      border: none;
+      border-radius: 14px;
+      padding: 0.8rem 0.85rem;
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .payment-cash { background: #15803d; }
+    .payment-card { background: #1d4ed8; }
+    .payment-orange { background: #ea580c; }
+    .payment-wave { background: #7c3aed; }
+    .payment-check { background: #475569; }
+
+    .change-box {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: #eef7ff;
+      border: 1px solid #b6d4fe;
+    }
+
+    .change-box.active {
+      display: block;
+    }
+
+    .change-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.35rem;
+      font-weight: 700;
+    }
+
+    .change-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .change-due {
+      color: var(--success);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .change-missing {
+      color: var(--danger);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .empty-state {
+      padding: 2rem 1rem;
+      border: 1px dashed var(--border);
+      border-radius: 20px;
+      text-align: center;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.55);
+    }
+
+    .notes-field textarea {
+      min-height: 90px;
+      resize: vertical;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.45rem 0.75rem;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #92400e;
+      font-weight: 800;
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 1080px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>🍽️ POS Restaurant</h1>
+      <div class="header-subtitle">Palette de vente restaurant avec produits, images et encaissement sur la caisse vendeur active.</div>
+    </div>
+    <div class="header-actions">
+      <div class="mode-switch" aria-label="Basculer de POS">
+        <a href="{% url 'ventes:pos' %}" class="mode-switch-link">Boutique</a>
+        <a href="{% url 'restaurant:pos' %}" class="mode-switch-link active">Restaurant</a>
+      </div>
+      {% if vendeur %}
+      <a href="{% url 'vendeur_dashboard' %}" class="header-link-btn">Fermeture de caisse</a>
+      <div class="vendor-badge">👤 {{ vendeur.full_name }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="page">
+    {% if message %}
+    <div class="alert">{{ message }}</div>
+    {% endif %}
+
+    {% if done %}
+    <div class="alert alert-success">
+      <strong>✓ Vente restaurant enregistrée avec succès</strong><br />
+      Le panier restaurant a ete vide et la transaction est terminee.
+      {% if last_sale_id %}
+      <button type="button" class="print-btn" onclick="openReceipt()">🖨️ Imprimer le ticket restaurant</button>
+      {% endif %}
+    </div>
+    {% endif %}
+
+    <div class="layout">
+      <section class="card">
+        <div class="card-header">Palette des produits restaurant</div>
+        <div class="card-body">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+            <div class="status-pill">
+              {% if caisse_active %}
+              Caisse ouverte
+              {% else %}
+              Aucune caisse ouverte
+              {% endif %}
+            </div>
+            <div style="color: var(--muted); font-weight: 700;">{{ products|length }} produit(s) visible(s)</div>
+          </div>
+
+          <div class="category-strip">
+            <a href="{% url 'restaurant:pos' %}" class="category-chip{% if not selected_category %} active{% endif %}">Toutes les categories</a>
+            {% for category in categories %}
+            <a href="{% url 'restaurant:pos' %}?category={{ category.id }}" class="category-chip{% if selected_category == category.id|stringformat:'s' %} active{% endif %}">{{ category.name }}</a>
+            {% endfor %}
+          </div>
+
+          {% if not caisse_active %}
+          <div class="alert">Aucune caisse ouverte. Ouvrez une caisse depuis l'espace vendeur avant de vendre au restaurant.</div>
+          {% endif %}
+
+          {% if products %}
+          <div class="product-grid">
+            {% for product in products %}
+            <form method="post" class="product-card-form">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="add" />
+              <input type="hidden" name="product_id" value="{{ product.id }}" />
+              <input type="hidden" name="quantity" value="1" />
+              <button type="submit" class="product-card" {% if not caisse_active %}disabled{% endif %}>
+                <div class="product-media">
+                  {% if product.image %}
+                  <img src="{{ product.image.url }}" alt="{{ product.name }}" />
+                  {% else %}
+                  <div class="product-placeholder">🍴</div>
+                  {% endif %}
+                </div>
+                <div class="product-content">
+                  <span class="product-category">{{ product.category.name }}</span>
+                  <p class="product-name">{{ product.name }}</p>
+                  <p class="product-description">{{ product.description|default:'Produit prêt à la vente au POS restaurant.'|truncatechars:88 }}</p>
+                  <div class="product-footer">
+                    <span class="product-price">{{ product.price|fcfa_amount }}</span>
+                    <span class="product-add">Ajouter</span>
+                  </div>
+                </div>
+              </button>
+            </form>
+            {% endfor %}
+          </div>
+          {% else %}
+          <div class="empty-state">
+            <div style="font-size:2.5rem;">🍽️</div>
+            <p><strong>Aucun produit restaurant disponible</strong></p>
+            <p>Ajoutez des categories et produits restaurant depuis l'admin pour alimenter cette palette.</p>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">Panier et encaissement</div>
+        <div class="card-body">
+          {% if cart %}
+          <div class="cart-list">
+            {% for key, item in cart.items %}
+            <article class="cart-item">
+              <div class="cart-item-header">
+                <div>
+                  <p class="cart-item-name">{{ item.name }}</p>
+                  <div class="cart-item-price">{{ item.price|fcfa_amount }} l'unite</div>
+                </div>
+                <form method="post">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="remove" />
+                  <input type="hidden" name="key" value="{{ key }}" />
+                  <button type="submit" class="remove-btn">Retirer</button>
+                </form>
+              </div>
+              <form method="post" class="cart-item-actions">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="update" />
+                <input type="hidden" name="key" value="{{ key }}" />
+                <input type="number" min="1" name="quantity" value="{{ item.quantity }}" />
+                <button type="submit">Mettre a jour</button>
+              </form>
+            </article>
+            {% endfor %}
+          </div>
+
+          <div class="summary">
+            <div class="summary-row">
+              <span>Nombre de lignes</span>
+              <span>{{ cart|length }}</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total a payer</span>
+              <span>{{ total|fcfa_amount }}</span>
+            </div>
+          </div>
+
+          <form method="post" class="payment-panel">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="checkout" />
+
+            <label for="payment_method" style="font-weight:800;">Mode de paiement</label>
+            <select id="payment_method" name="payment_method" onchange="togglePaymentFields()">
+              {% for code, label in payment_methods %}
+              <option value="{{ code }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+
+            <div class="payment-grid">
+              <button type="button" class="payment-btn payment-cash" onclick="setPayment('ESP')">Espèces</button>
+              <button type="button" class="payment-btn payment-card" onclick="setPayment('CB')">Carte</button>
+              <button type="button" class="payment-btn payment-orange" onclick="setPayment('OM')">Orange Money</button>
+              <button type="button" class="payment-btn payment-wave" onclick="setPayment('WAV')">Wave</button>
+              <button type="button" class="payment-btn payment-check" onclick="setPayment('CHQ')" style="grid-column: span 2;">Cheque</button>
+            </div>
+
+            <div>
+              <label for="restaurant_table" style="font-weight:800;">Table (optionnel)</label>
+              <select id="restaurant_table" name="restaurant_table" {% if not caisse_active %}disabled{% endif %}>
+                <option value="">Sans table</option>
+                {% for table in restaurant_tables %}
+                <option value="{{ table.id }}" {% if selected_table == table.id|stringformat:'s' %}selected{% endif %}>
+                  {{ table.name }} - {{ table.get_status_display }} - {{ table.seats }} place(s)
+                </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div>
+              <label for="payment_amount" style="font-weight:800;">Montant regle</label>
+              <input id="payment_amount" type="number" step="0.01" name="payment_amount" value="{{ total }}" {% if not caisse_active %}disabled{% endif %} />
+            </div>
+
+            <div id="cash-given-group" style="display:none;">
+              <label for="cash_given" style="font-weight:800;">Montant donne</label>
+              <input id="cash_given" type="number" step="0.01" min="0" placeholder="Ex: 5000" {% if not caisse_active %}disabled{% endif %} />
+              <p style="font-size:0.8rem;color:#666;margin-top:0.3rem;">Saisissez le montant remis pour calculer automatiquement la monnaie.</p>
+
+              <div class="change-box" id="change-box">
+                <div class="change-row">
+                  <span>Montant donne</span>
+                  <span id="cash-given-display">0,00 FCFA</span>
+                </div>
+                <div class="change-row">
+                  <span>Monnaie a rendre</span>
+                  <span id="change-due-display" class="change-due">0,00 FCFA</span>
+                </div>
+                <div class="change-row" id="change-missing-row" style="display:none;">
+                  <span>Reste a payer</span>
+                  <span id="change-missing-display" class="change-missing">0,00 FCFA</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="field-orange-money" style="display:none;">
+              <label for="payment_phone_om" style="font-weight:800;">Telephone Orange Money</label>
+              <input id="payment_phone_om" type="text" name="payment_phone_om" placeholder="Ex: 77 000 00 00" {% if not caisse_active %}disabled{% endif %} />
+            </div>
+
+            <div id="field-wave" style="display:none;">
+              <label for="payment_phone_wave" style="font-weight:800;">Telephone ou identifiant Wave</label>
+              <input id="payment_phone_wave" type="text" name="payment_phone_wave" placeholder="Ex: 76 000 00 00" {% if not caisse_active %}disabled{% endif %} />
+            </div>
+
+            <div id="field-wave-transaction" style="display:none;">
+              <label for="payment_wave_transaction_id" style="font-weight:800;">ID transaction Wave</label>
+              <input id="payment_wave_transaction_id" type="text" name="payment_wave_transaction_id" placeholder="Reference transaction" {% if not caisse_active %}disabled{% endif %} />
+            </div>
+
+            <div class="notes-field">
+              <label for="notes" style="font-weight:800;">Notes de service</label>
+              <textarea id="notes" name="notes" placeholder="Ex: vente emporter, commande comptoir, table 4..." {% if not caisse_active %}disabled{% endif %}></textarea>
+            </div>
+
+            <button type="submit" class="checkout-btn" {% if not caisse_active %}disabled{% endif %}>Enregistrer la vente restaurant</button>
+          </form>
+
+          <form method="post">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="clear" />
+            <button type="submit" class="clear-btn" {% if not caisse_active %}disabled{% endif %}>Vider le panier restaurant</button>
+          </form>
+          {% else %}
+          <div class="empty-state">
+            <div style="font-size:2.5rem;">🧾</div>
+            <p><strong>Panier restaurant vide</strong></p>
+            <p>Choisissez un produit depuis la palette pour demarrer une vente.</p>
+          </div>
+          {% endif %}
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    function parseMoney(value) {
+      if (value === null || value === undefined || value === '') {
+        return 0;
+      }
+      return parseFloat(String(value).replace(',', '.')) || 0;
+    }
+
+    function formatMoney(value) {
+      return new Intl.NumberFormat('fr-FR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(value) + ' FCFA';
+    }
+
+    function setPayment(code) {
+      document.getElementById('payment_method').value = code;
+      togglePaymentFields();
+    }
+
+    function updateChangeDue() {
+      const paymentField = document.getElementById('payment_amount');
+      const cashField = document.getElementById('cash_given');
+      const changeBox = document.getElementById('change-box');
+      const cashDisplay = document.getElementById('cash-given-display');
+      const changeDueDisplay = document.getElementById('change-due-display');
+      const missingRow = document.getElementById('change-missing-row');
+      const missingDisplay = document.getElementById('change-missing-display');
+      const paymentMethodField = document.getElementById('payment_method');
+
+      if (!paymentField || !cashField || !changeBox || !cashDisplay || !changeDueDisplay || !missingRow || !missingDisplay) {
+        return;
+      }
+
+      if (!paymentMethodField || paymentMethodField.value !== 'ESP') {
+        changeBox.classList.remove('active');
+        missingRow.style.display = 'none';
+        changeDueDisplay.textContent = formatMoney(0);
+        cashDisplay.textContent = formatMoney(0);
+        return;
+      }
+
+      const amountToPay = parseMoney(paymentField.value);
+      const amountGiven = parseMoney(cashField.value);
+      const changeDue = Math.max(amountGiven - amountToPay, 0);
+      const missingAmount = Math.max(amountToPay - amountGiven, 0);
+
+      changeBox.classList.add('active');
+      cashDisplay.textContent = formatMoney(amountGiven);
+      changeDueDisplay.textContent = formatMoney(changeDue);
+
+      if (missingAmount > 0) {
+        missingRow.style.display = 'flex';
+        missingDisplay.textContent = formatMoney(missingAmount);
+      } else {
+        missingRow.style.display = 'none';
+      }
+    }
+
+    function togglePaymentFields() {
+      const method = document.getElementById('payment_method');
+      if (!method) {
+        return;
+      }
+
+      const orangeField = document.getElementById('field-orange-money');
+      const waveField = document.getElementById('field-wave');
+      const waveTransactionField = document.getElementById('field-wave-transaction');
+      const cashGivenGroup = document.getElementById('cash-given-group');
+      const cashGivenField = document.getElementById('cash_given');
+
+      orangeField.style.display = method.value === 'OM' ? 'block' : 'none';
+      waveField.style.display = method.value === 'WAV' ? 'block' : 'none';
+      waveTransactionField.style.display = method.value === 'WAV' ? 'block' : 'none';
+
+      if (cashGivenGroup) {
+        const isCash = method.value === 'ESP';
+        cashGivenGroup.style.display = isCash ? 'block' : 'none';
+        if (!isCash && cashGivenField) {
+          cashGivenField.value = '';
+        }
+      }
+
+      updateChangeDue();
+    }
+
+    function openReceipt() {
+      const lastSaleId = '{{ last_sale_id|default:"" }}';
+      if (!lastSaleId) {
+        alert('Aucune vente restaurant a imprimer');
+        return;
+      }
+      window.open(`/restaurant/print_receipt/${lastSaleId}/`, '_blank', 'noopener');
+    }
+
+    const paymentAmountInput = document.getElementById('payment_amount');
+    if (paymentAmountInput) {
+      paymentAmountInput.addEventListener('input', updateChangeDue);
+    }
+
+    const cashGivenInput = document.getElementById('cash_given');
+    if (cashGivenInput) {
+      cashGivenInput.addEventListener('input', updateChangeDue);
+    }
+
+    togglePaymentFields();
+  </script>
+</body>
+</html>

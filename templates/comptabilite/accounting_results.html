@@ -1,0 +1,153 @@
+{% extends "module_sidebar_base.html" %}
+
+{% block module_title %}Resultats comptables | SoluVente{% endblock %}
+
+{% block module_sidebar_app_label %}comptabilite{% endblock %}
+
+{% block module_extrahead %}
+<style>
+  .report-shell { max-width: 1200px; margin: 0 auto; display: grid; gap: 18px; }
+  .report-panel { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 24px; padding: 24px; box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08); }
+  .report-panel h1, .report-panel h2 { margin: 0 0 14px; }
+  .report-panel p { margin: 0; color: var(--text-secondary); }
+  .filter-grid, .kpi-grid, .table-grid { display: grid; gap: 16px; }
+  .filter-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: end; }
+  .kpi-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .table-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .field label { display: block; margin-bottom: 8px; font-weight: 700; color: var(--text-secondary); }
+  .field input, .field select { width: 100%; min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); padding: 0 14px; }
+  .btn-primary { min-height: 44px; border: 0; border-radius: 12px; background: #0f62fe; color: #fff; font-weight: 700; padding: 0 18px; cursor: pointer; }
+  .kpi-card { border: 1px solid var(--border); border-radius: 20px; padding: 20px; background: var(--bg-primary); }
+  .kpi-label { color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; }
+  .kpi-value { margin-top: 12px; font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; }
+  .kpi-value.positive { color: #15803d; }
+  .kpi-value.negative { color: #b91c1c; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--text-secondary); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  tbody tr:last-child td { border-bottom: 0; }
+  .empty { color: var(--text-secondary); }
+  @media (max-width: 960px) {
+    .filter-grid, .kpi-grid, .table-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block module_content %}
+<div class="report-shell">
+  <section class="report-panel">
+    <h1>Resultats comptables</h1>
+    <p>Synthese consolidee des encaissements et decaissements issus des paiements clients, paiements fournisseurs, mouvements de tresorerie, operations bancaires et ecritures de tresorerie non rapprochees.</p>
+  </section>
+
+  <section class="report-panel">
+    <form method="get" class="filter-grid">
+      <div class="field">
+        <label for="period_type">Periode</label>
+        <select id="period_type" name="period_type">
+          <option value="custom" {% if period_type == 'custom' %}selected{% endif %}>Personnalisee</option>
+          <option value="daily" {% if period_type == 'daily' %}selected{% endif %}>Jour</option>
+          <option value="weekly" {% if period_type == 'weekly' %}selected{% endif %}>Semaine</option>
+          <option value="monthly" {% if period_type == 'monthly' %}selected{% endif %}>Mois</option>
+          <option value="yearly" {% if period_type == 'yearly' %}selected{% endif %}>Annee</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="start_date">Date debut</label>
+        <input id="start_date" type="date" name="start_date" value="{{ start_date|date:'Y-m-d' }}">
+      </div>
+      <div class="field">
+        <label for="end_date">Date fin</label>
+        <input id="end_date" type="date" name="end_date" value="{{ end_date|date:'Y-m-d' }}">
+      </div>
+      <div class="field">
+        <button type="submit" class="btn-primary">Actualiser</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="kpi-grid">
+    <article class="kpi-card">
+      <div class="kpi-label">Recettes</div>
+      <div class="kpi-value positive">{{ recettes|floatformat:2 }}</div>
+    </article>
+    <article class="kpi-card">
+      <div class="kpi-label">Depenses</div>
+      <div class="kpi-value negative">{{ depenses|floatformat:2 }}</div>
+    </article>
+    <article class="kpi-card">
+      <div class="kpi-label">Solde</div>
+      <div class="kpi-value {% if difference >= 0 %}positive{% else %}negative{% endif %}">{{ difference|floatformat:2 }}</div>
+    </article>
+    <article class="kpi-card">
+      <div class="kpi-label">Mouvements consolides</div>
+      <div class="kpi-value">{{ movement_count }}</div>
+    </article>
+  </section>
+
+  <section class="table-grid">
+    <article class="report-panel">
+      <h2>Recettes par source</h2>
+      {% if recettes_detail %}
+      <table>
+        <thead><tr><th>Source</th><th>Nb</th><th>Montant</th></tr></thead>
+        <tbody>
+          {% for item in recettes_detail %}
+          <tr><td>{{ item.source }}</td><td>{{ item.count }}</td><td>{{ item.amount|floatformat:2 }} FCFA</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Aucune recette sur cette periode.</div>
+      {% endif %}
+    </article>
+
+    <article class="report-panel">
+      <h2>Depenses par source</h2>
+      {% if depenses_detail %}
+      <table>
+        <thead><tr><th>Source</th><th>Nb</th><th>Montant</th></tr></thead>
+        <tbody>
+          {% for item in depenses_detail %}
+          <tr><td>{{ item.source }}</td><td>{{ item.count }}</td><td>{{ item.amount|floatformat:2 }} FCFA</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Aucune depense sur cette periode.</div>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="report-panel">
+    <h2>Soldes par compte</h2>
+    <p style="margin-bottom: 14px;">Cette section reste issue des ecritures comptables pour garder une lecture comptable des comptes 411, 401, 512, 531, 707 et 606.</p>
+    {% if comptes_soldes %}
+    <table>
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Compte</th>
+          <th>Debits</th>
+          <th>Credits</th>
+          <th>Solde</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for compte in comptes_soldes %}
+        <tr>
+          <td>{{ compte.code }}</td>
+          <td>{{ compte.name }}</td>
+          <td>{{ compte.debits|floatformat:2 }}</td>
+          <td>{{ compte.credits|floatformat:2 }}</td>
+          <td>{{ compte.balance|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty">Aucun mouvement comptable pour cette selection.</div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

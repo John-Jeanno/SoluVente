@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Approvisionnements Carburant</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #0b1220; color: #e5e7eb; }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 20px; }
+    .panel { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    label { display: block; margin-bottom: 6px; color: #9ca3af; }
+    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 10px; }
+    input, select { background: #0f172a; color: #e5e7eb; }
+    button { background: #0ea5e9; color: #fff; font-weight: 700; cursor: pointer; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { border: 1px solid #334155; padding: 8px; }
+    th { background: #0f172a; }
+    a { color: #7dd3fc; }
+    .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; font-weight: 700; }
+    .ok { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4); color: #86efac; }
+    .ko { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div><a href="/carburant/">← Retour tableau de bord</a></div>
+    <h1>📦 Approvisionnements</h1>
+
+    <div class="panel">
+      {% if message %}<div class="alert {% if message_type == 'danger' %}ko{% else %}ok{% endif %}">{{ message }}</div>{% endif %}
+      {% if setup_required %}
+      <p>Configuration requise. <a href="/carburant/">Initialiser la station</a>.</p>
+      {% endif %}
+
+      <form method="post" action="/carburant/approvisionnements/" class="grid">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="appro">
+
+        <div>
+          <label>Citerne</label>
+          <select name="citerne_id" required>
+            <option value="">-- Sélectionner --</option>
+            {% for c in citernes %}
+            <option value="{{ c.id }}">{{ c.nom }} — {{ c.get_type_carburant_display }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>Litres livrés</label>
+          <input type="number" step="0.01" min="0.01" name="litres_livres" required>
+        </div>
+        <div>
+          <label>Prix achat/L (FCFA)</label>
+          <input type="number" step="0.01" min="1" name="prix_achat_litre" required>
+        </div>
+        <div>
+          <label>Fournisseur</label>
+          <input type="text" name="fournisseur" required>
+        </div>
+        <div>
+          <label>Mode règlement</label>
+          <select name="mode_reglement">
+            {% for val, label in modes %}
+            <option value="{{ val }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>Notes</label>
+          <input type="text" name="notes">
+        </div>
+        <div style="grid-column: 1 / -1;">
+          <button type="submit">Enregistrer l'approvisionnement</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="panel">
+      <h2>Historique (50 derniers)</h2>
+      <table>
+        <thead><tr><th>Date</th><th>Référence</th><th>Citerne</th><th>Litres</th><th>Prix/L</th><th>Montant</th><th>Fournisseur</th></tr></thead>
+        <tbody>
+          {% for a in liste %}
+          <tr>
+            <td>{{ a.date|date:"d/m/Y H:i" }}</td>
+            <td>{{ a.reference }}</td>
+            <td>{{ a.citerne.nom }}</td>
+            <td>{{ a.litres_livres|floatformat:2 }}</td>
+            <td>{{ a.prix_achat_litre|floatformat:2 }}</td>
+            <td>{{ a.montant_total|floatformat:0 }}</td>
+            <td>{{ a.fournisseur }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7">Aucun approvisionnement.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{% if page_obj or cl %}
+<div class="pagination-wrapper">
+  <div class="pagination" style="display:flex; align-items:center; justify-content:flex-end; gap:1rem; flex-wrap:wrap;">
+    <div style="display:flex; align-items:center; gap:0.5rem;">
+      {% if cl %}
+      {% with current_per_page=cl.list_per_page %}
+      <label for="global-per-page" style="font-weight:600; color:var(--text-secondary);">Lignes / page</label>
+      <select id="global-per-page" name="per_page" onchange="soluventeUpdatePerPage(this.value)" style="height:34px; border-radius:0.45rem; border:1px solid var(--border); background:var(--bg-primary); color:var(--text-primary); padding:0 0.6rem; min-width:90px;">
+        <option value="31" {% if current_per_page == 31 %}selected{% endif %}>31</option>
+        <option value="40" {% if current_per_page == 40 %}selected{% endif %}>40</option>
+        <option value="50" {% if current_per_page == 50 %}selected{% endif %}>50</option>
+        <option value="75" {% if current_per_page == 75 %}selected{% endif %}>75</option>
+        <option value="100" {% if current_per_page == 100 %}selected{% endif %}>100</option>
+        <option value="200" {% if current_per_page == 200 %}selected{% endif %}>200</option>
+        <option value="all" {% if request.GET.per_page == 'all' and current_per_page != 31 and current_per_page != 40 and current_per_page != 50 and current_per_page != 75 and current_per_page != 100 and current_per_page != 200 %}selected{% endif %}>Tous</option>
+      </select>
+      {% endwith %}
+      {% else %}
+      {% with current_per_page=page_obj.paginator.per_page %}
+      <label for="global-per-page" style="font-weight:600; color:var(--text-secondary);">Lignes / page</label>
+      <select id="global-per-page" name="per_page" onchange="soluventeUpdatePerPage(this.value)" style="height:34px; border-radius:0.45rem; border:1px solid var(--border); background:var(--bg-primary); color:var(--text-primary); padding:0 0.6rem; min-width:90px;">
+        <option value="31" {% if current_per_page == 31 %}selected{% endif %}>31</option>
+        <option value="40" {% if current_per_page == 40 %}selected{% endif %}>40</option>
+        <option value="50" {% if current_per_page == 50 %}selected{% endif %}>50</option>
+        <option value="75" {% if current_per_page == 75 %}selected{% endif %}>75</option>
+        <option value="100" {% if current_per_page == 100 %}selected{% endif %}>100</option>
+        <option value="200" {% if current_per_page == 200 %}selected{% endif %}>200</option>
+        <option value="all" {% if request.GET.per_page == 'all' and current_per_page != 31 and current_per_page != 40 and current_per_page != 50 and current_per_page != 75 and current_per_page != 100 and current_per_page != 200 %}selected{% endif %}>Tous</option>
+      </select>
+      {% endwith %}
+      {% endif %}
+    </div>
+  </div>
+</div>
+<script>
+  function soluventeUpdatePerPage(value) {
+    const url = new URL(window.location.href);
+    url.searchParams.set('per_page', value);
+    url.searchParams.delete('p');
+    url.searchParams.delete('page');
+    url.searchParams.delete('e');
+    window.location.href = url.toString();
+  }
+</script>
+{% endif %}

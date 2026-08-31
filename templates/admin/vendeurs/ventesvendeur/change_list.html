@@ -1,0 +1,283 @@
+{% extends "admin/change_list.html" %}
+{% load i18n admin_urls static admin_list %}
+
+{% block content_title %}
+<h1>🧾 Ventes par Vendeur</h1>
+{% endblock %}
+
+{% block search %}
+<div class="search-container" style="margin-bottom: 2rem;">
+  {% search_form cl %}
+</div>
+{% endblock %}
+
+{% block result_list %}
+<div class="table-container">
+  <table class="vv-table">
+    <thead>
+      <tr>
+        <th style="width: 4%;">#</th>
+        <th style="width: 20%;">Vendeur</th>
+        <th style="width: 18%;">Date / Heure</th>
+        <th style="width: 14%;">Montant</th>
+        <th style="width: 12%;">Nb articles</th>
+        <th style="width: 16%;">Moyen de paiement</th>
+        <th style="width: 10%;">Session caisse</th>
+        <th style="width: 6%;">Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for object in cl.result_list %}
+        <tr class="vv-row">
+          <td class="index">{{ forloop.counter }}</td>
+          <td class="vendor">
+            <strong>{{ object.vendeur.full_name }}</strong>
+          </td>
+          <td class="date">
+            {{ object.date|date:"d/m/Y H:i" }}
+          </td>
+          <td class="montant">
+            <span class="amount-value">{{ object.montant|floatformat:0 }} FCFA</span>
+          </td>
+          <td class="articles">
+            <span class="articles-badge">{{ object.nombre_articles }}</span>
+          </td>
+          <td class="paiement">
+            {% if object.moyen_paiement == 'especes' %}
+              <span class="paiement-badge paiement-especes">💵 Espèces</span>
+            {% elif object.moyen_paiement == 'carte' %}
+              <span class="paiement-badge paiement-carte">💳 Carte</span>
+            {% elif object.moyen_paiement == 'cheque' %}
+              <span class="paiement-badge paiement-cheque">📄 Chèque</span>
+            {% elif object.moyen_paiement == 'virement' %}
+              <span class="paiement-badge paiement-virement">🏦 Virement</span>
+            {% elif object.moyen_paiement == 'paypal' %}
+              <span class="paiement-badge paiement-paypal">🅿️ PayPal</span>
+            {% elif object.moyen_paiement == 'crypto' %}
+              <span class="paiement-badge paiement-crypto">₿ Crypto</span>
+            {% else %}
+              <span class="paiement-badge">{{ object.get_moyen_paiement_display }}</span>
+            {% endif %}
+          </td>
+          <td class="session">
+            {% if object.caisse_session %}
+              <span class="session-badge">{{ object.caisse_session.pk }}</span>
+            {% else %}
+              <span class="no-session">—</span>
+            {% endif %}
+          </td>
+          <td class="actions">
+            <div class="action-buttons">
+              <a class="btn-action edit" href="{% url 'admin:vendeurs_ventesvendeur_change' object.pk %}" title="Modifier">✎</a>
+              <a class="btn-action delete" href="{% url 'admin:vendeurs_ventesvendeur_delete' object.pk %}" title="Supprimer">🗑</a>
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+            Aucune vente vendeur trouvée
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if totaux_par_vendeur %}
+<div class="totals-container">
+  <h3>Totaux par vendeur</h3>
+  <table class="totals-table">
+    <thead>
+      <tr>
+        <th>Vendeur</th>
+        <th>Montant total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in totaux_par_vendeur %}
+      <tr>
+        <td><strong>{{ row.vendeur__firstname }} {{ row.vendeur__lastname }}</strong></td>
+        <td><span class="amount-value">{{ row.total_montant|floatformat:0 }} FCFA</span></td>
+      </tr>
+      {% endfor %}
+      <tr class="global-total-row">
+        <td><strong>Total global</strong></td>
+        <td><span class="amount-value">{{ total_global_vendeurs|floatformat:0 }} FCFA</span></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<style>
+  .table-container {
+    background: var(--bg-secondary);
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    margin-bottom: 2rem;
+  }
+
+  .totals-container {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    padding: 1rem;
+    margin-bottom: 1.25rem;
+  }
+
+  .totals-container h3 {
+    margin: 0 0 0.8rem;
+    color: var(--text-primary);
+    font-size: 1rem;
+  }
+
+  .totals-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .totals-table th,
+  .totals-table td {
+    padding: 0.7rem 0.8rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .totals-table th {
+    color: var(--primary);
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .totals-table .global-total-row td {
+    border-top: 2px solid var(--primary);
+    border-bottom: none;
+  }
+
+  .vv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .vv-table thead {
+    background: linear-gradient(90deg, rgba(14, 165, 233, 0.15), rgba(15, 23, 42, 0.15));
+    border-bottom: 2px solid var(--primary);
+  }
+
+  .vv-table th {
+    padding: 0.9rem 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--primary);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+
+  .vv-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: all 0.2s ease;
+  }
+
+  .vv-table tbody tr:hover {
+    background: rgba(14, 165, 233, 0.08);
+  }
+
+  .vv-table td {
+    padding: 0.85rem 1rem;
+    color: var(--text-secondary);
+  }
+
+  .vv-table td.vendor {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .amount-value {
+    font-weight: 700;
+    font-family: 'Courier New', monospace;
+    color: #10b981;
+  }
+
+  .articles-badge {
+    display: inline-block;
+    background: rgba(14, 165, 233, 0.15);
+    color: var(--primary);
+    padding: 0.2rem 0.7rem;
+    border-radius: 0.4rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+
+  .paiement-badge {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border-radius: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .paiement-especes  { background: rgba(34, 197, 94, 0.15);  color: #22c55e; }
+  .paiement-carte    { background: rgba(14, 165, 233, 0.15); color: #0ea5e9; }
+  .paiement-cheque   { background: rgba(249, 115, 22, 0.15); color: #f97316; }
+  .paiement-virement { background: rgba(139, 92, 246, 0.15); color: #8b5cf6; }
+  .paiement-paypal   { background: rgba(37, 99, 235, 0.15);  color: #2563eb; }
+  .paiement-crypto   { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+
+  .session-badge {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--text-muted);
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.35rem;
+    font-family: 'Courier New', monospace;
+    font-size: 0.85rem;
+  }
+
+  .no-session {
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.4rem;
+    text-decoration: none;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    border: 1px solid var(--border);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+  }
+
+  .btn-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-action.edit  { border-color: var(--primary); color: var(--primary); }
+  .btn-action.edit:hover  { background: rgba(14, 165, 233, 0.15); }
+  .btn-action.delete { border-color: var(--error); color: var(--error); }
+  .btn-action.delete:hover { background: rgba(239, 68, 68, 0.15); }
+
+  @media (max-width: 1024px) {
+    .vv-table { font-size: 0.85rem; }
+    .vv-table th, .vv-table td { padding: 0.6rem 0.8rem; }
+  }
+</style>
+{% endblock %}

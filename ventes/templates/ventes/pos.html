@@ -1,0 +1,1216 @@
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>POS - Caisse</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    :root {
+      --primary: #0b5ed7;
+      --success: #198754;
+      --danger: #dc3545;
+      --light: #f8f9fa;
+      --border: #dee2e6;
+      --text: #212529;
+    }
+    
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--light);
+      color: var(--text);
+    }
+
+    .header {
+      background: white;
+      border-bottom: 1px solid var(--border);
+      padding: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .header h1 {
+      font-size: 1.5rem;
+      margin: 0;
+      font-weight: 700;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .vendor-badge {
+      background: var(--primary);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 20px;
+      font-weight: 600;
+    }
+
+    .header-link-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.7rem 1rem;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #dc3545, #b02a37);
+      color: white;
+      text-decoration: none;
+      font-size: 0.92rem;
+      font-weight: 700;
+      box-shadow: 0 8px 18px rgba(220, 53, 69, 0.22);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .header-link-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px rgba(220, 53, 69, 0.28);
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem;
+      border-radius: 999px;
+      background: #eef2ff;
+      border: 1px solid #c7d2fe;
+    }
+
+    .mode-switch-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 112px;
+      padding: 0.65rem 0.95rem;
+      border-radius: 999px;
+      text-decoration: none;
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: all 0.2s ease;
+    }
+
+    .mode-switch-link.active {
+      background: linear-gradient(135deg, var(--primary), #0a58ca);
+      color: white;
+      box-shadow: 0 8px 18px rgba(11, 94, 215, 0.18);
+    }
+
+    .container {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: 350px 1fr 350px;
+      gap: 1rem;
+      min-height: 92vh;
+    }
+
+    @media (max-width: 1024px) {
+      .container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      padding: 1rem;
+      font-weight: 700;
+      color: white;
+      background: var(--primary);
+      border-radius: 8px 8px 0 0;
+    }
+
+    .card-body {
+      padding: 1rem;
+      flex: 1;
+      overflow-y: auto;
+      max-height: 82vh;
+    }
+
+    .form-group {
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.4rem;
+      font-size: 0.9rem;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.95rem;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(11,94,215,0.1);
+    }
+
+    .btn {
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #0a58ca;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+      width: 100%;
+    }
+
+    .btn-success:hover {
+      background: #157347;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #bb2d3b;
+    }
+
+    .btn-lg {
+      font-size: 1.1rem;
+      padding: 0.75rem 1rem;
+      font-weight: 600;
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+      width: 100%;
+    }
+
+    .btn-secondary:hover {
+      background: #5a6268;
+    }
+
+    .btn-group {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .alert {
+      padding: 0.75rem 1rem;
+      background: #d4edda;
+      border: 1px solid #c3e6cb;
+      color: #155724;
+      border-radius: 4px;
+      margin-bottom: 1rem;
+    }
+
+    .customer-info {
+      background: #e7f3ff;
+      padding: 0.75rem;
+      border-radius: 4px;
+      border-left: 3px solid var(--primary);
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .customer-info p {
+      margin: 0.25rem 0;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      padding: 0.25rem 0.5rem;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* CALCULATRICE */
+    .calc-display {
+      background: #2d3436;
+      color: white;
+      padding: 1rem;
+      border-radius: 4px;
+      text-align: right;
+      font-size: 1.8rem;
+      font-weight: 700;
+      min-height: 60px;
+      margin-bottom: 1rem;
+      word-break: break-all;
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .cart-qty, .cart-price {
+      width: 60px;
+      padding: 0.3rem 0.4rem;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      text-align: center;
+    }
+
+    .cart-qty:focus, .cart-price:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(11,94,215,0.1);
+    }
+
+    .numpad-btn {
+      padding: 1rem;
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+
+    .numpad-btn:hover {
+      background: var(--light);
+    }
+
+    .numpad-btn.special {
+      background: #ffebee;
+      color: var(--danger);
+    }
+
+    /* PANIER */
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .cart-table {
+      width: 100%;
+      font-size: 0.85rem;
+      margin-bottom: 1rem;
+      border-collapse: collapse;
+    }
+
+    .cart-table th {
+      background: var(--light);
+      padding: 0.5rem;
+      text-align: left;
+      font-weight: 600;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .cart-table td {
+      padding: 0.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cart-table .align-right {
+      text-align: right;
+    }
+
+    .cart-table .remove-btn {
+      background: none;
+      border: none;
+      color: var(--danger);
+      cursor: pointer;
+      font-weight: 700;
+      padding: 0;
+    }
+
+    .empty-cart {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: #999;
+    }
+
+    .cart-summary {
+      border-top: 2px solid var(--border);
+      padding: 0.75rem 0;
+      margin-bottom: 1rem;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+    }
+
+    .summary-row.total {
+      font-size: 1.1rem;
+      color: var(--primary);
+      border-top: 1px solid var(--border);
+      padding-top: 0.5rem;
+    }
+
+    .payment-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .payment-btn {
+      padding: 0.7rem 0.5rem;
+      border: none;
+      border-radius: 4px;
+      font-weight: 600;
+      cursor: pointer;
+      color: white;
+      font-size: 0.75rem;
+      transition: all 0.2s ease;
+    }
+
+    .payment-btn:active {
+      transform: scale(0.95);
+    }
+
+    .payment-cash { background: #198754; }
+    .payment-cash:hover { background: #157347; }
+    
+    .payment-card { background: #0d6efd; }
+    .payment-card:hover { background: #0b5ed7; }
+    
+    .payment-orange { background: #ff6600; }
+    .payment-orange:hover { background: #e55a00; }
+    
+    .payment-wave { background: #8b3dff; }
+    .payment-wave:hover { background: #7530d9; }
+    
+    .payment-check { background: #6c757d; }
+    .payment-check:hover { background: #5a6268; }
+
+    .change-box {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      background: #eef7ff;
+      border: 1px solid #b6d4fe;
+    }
+
+    .change-box.active {
+      display: block;
+    }
+
+    .change-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+
+    .change-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .change-due {
+      color: var(--success);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .change-missing {
+      color: var(--danger);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>💳 POS - Caisse</h1>
+    <div class="header-actions">
+      <div class="mode-switch" aria-label="Basculer de POS">
+        <a href="{% url 'ventes:pos' %}" class="mode-switch-link active">Boutique</a>
+        <a href="{% url 'restaurant:pos' %}" class="mode-switch-link">Restaurant</a>
+      </div>
+      {% if vendeur %}
+      <a href="{% url 'vendeur_dashboard' %}" class="header-link-btn">Fermeture de caisse</a>
+      <div class="vendor-badge">👤 {{ vendeur.full_name }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if message %}
+  <div style="max-width: 1600px; margin: 0 auto; padding: 0 1rem;">
+    <div class="alert">{{ message }}</div>
+  </div>
+  {% endif %}
+
+  {% if done %}
+  <div style="max-width: 1600px; margin: 0 auto; padding: 0 1rem;">
+    <div class="alert" style="background: #d4edda; border: 1px solid #c3e6cb; color: #155724; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+      <h3 style="margin: 0 0 0.5rem 0;">✓ Vente enregistrée avec succès !</h3>
+      <p style="margin: 0;">Le panier a été vidé et la transaction est terminée.</p>
+      {% if last_sale_id %}
+      <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #c3e6cb;">
+        <button type="button" class="btn btn-primary" onclick="openReceipt()" style="background: #28a745; border: 1px solid #28a745; color: white; padding: 0.5rem 1rem; text-decoration: none; border-radius: 4px; display: inline-block;">
+          🖨️ Imprimer le ticket
+        </button>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="container">
+    <!-- CLIENT & SCANNER -->
+    <div class="card">
+      <div class="card-header">👥 Client</div>
+      <div class="card-body">
+        <form method="post" id="form-customer">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="select_customer" />
+          <select id="customer_id" name="customer_id" onchange="this.form.submit();">
+            <option value="">-- Aucun client --</option>
+            {% for c in customers %}
+            <option value="{{ c.id }}" {% if customer.id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </form>
+
+        {% if customer %}
+        <div class="customer-info" style="margin-top: 1rem;">
+          <p><strong>{{ customer.name }}</strong></p>
+          <p>Niveau: {{ customer.tier }}</p>
+          <p>Points: {{ customer.points }}</p>
+          {% if applied_discount > 0 %}
+          <p style="color: var(--success); margin-top: 0.5rem;">✓ Remise {{ applied_discount }}%</p>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 2rem;">
+          <h3 style="font-size: 1rem; margin-bottom: 1rem; color: var(--primary);">📦 Produit</h3>
+
+          {% if not caisse_active %}
+          <div class="alert" style="background: #ffe5e5; border: 1px solid #f5c2c7; color: #842029;">
+            ⚠️ Aucune caisse ouverte. <a href="{% url 'vendeur_dashboard' %}">Ouvrir une caisse</a> pour commencer les ventes.
+          </div>
+          {% endif %}
+
+          <form method="post" id="form-add">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="add" />
+            
+            <div class="form-group">
+              <label>Code-barres</label>
+              <input id="barcode" name="barcode" type="text" placeholder="Scanner ou taper le code..." autocomplete="off" autofocus {% if not caisse_active %}disabled{% endif %} />
+              <p style="font-size: 0.8rem; margin-top: 0.3rem; color: #666;">Appuyez sur <kbd style="background: #f0f0f0; padding: 0.2rem 0.4rem; border-radius: 3px;">Entrée</kbd> après le code</p>
+
+              <!-- Pavé numérique pour saisir le code-barres -->
+              <div class="numpad" style="margin-top: 0.75rem;">
+                <button type="button" class="numpad-btn" onclick="barcodeDigit('7')" {% if not caisse_active %}disabled{% endif %}>7</button>
+                <button type="button" class="numpad-btn" onclick="barcodeDigit('8')" {% if not caisse_active %}disabled{% endif %}>8</button>
+                <button type="button" class="numpad-btn" onclick="barcodeDigit('9')" {% if not caisse_active %}disabled{% endif %}>9</button>
+                <button type="button" class="numpad-btn" onclick="barcodeDigit('4')" {% if not caisse_active %}disabled{% endif %}>4</button>
+                <button type="button" class="numpad-btn" onclick="barcodeDigit('5')" {% if not caisse_active %}disabled{% endif %}>5</button>
+                <button type="button" class="numpad-btn" onclick="barcodeDigit('6')" {% if not caisse_active %}disabled{% endif %}>6</button>
+                <button type="button" class="numpad-btn" onclick="barcodeDigit('1')" {% if not caisse_active %}disabled{% endif %}>1</button>
+                <button type="button" class="numpad-btn" onclick="barcodeDigit('2')" {% if not caisse_active %}disabled{% endif %}>2</button>
+                <button type="button" class="numpad-btn" onclick="barcodeDigit('3')" {% if not caisse_active %}disabled{% endif %}>3</button>
+                <button type="button" class="numpad-btn" style="grid-column: span 2;" onclick="barcodeDigit('0')" {% if not caisse_active %}disabled{% endif %}>0</button>
+                <button type="button" class="numpad-btn special" onclick="barcodeBack()" {% if not caisse_active %}disabled{% endif %}>←</button>
+                <button type="button" class="numpad-btn special" onclick="barcodeClear()" {% if not caisse_active %}disabled{% endif %}>C</button>
+                <button type="button" class="numpad-btn" style="grid-column: span 3; background: var(--primary); color: white;" onclick="barcodeSubmit()" {% if not caisse_active %}disabled{% endif %}>Entrée</button>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Ou choisir un produit manuellement</label>
+              <select id="product_id" name="product_id" {% if not caisse_active %}disabled{% endif %}>
+                <option value="">-- Sélectionner un produit --</option>
+                {% for product in products %}
+                <option value="{{ product.id }}">{{ product.name }} - {{ product.price|fcfa_amount }}{% if product.barcode %} - {{ product.barcode }}{% endif %}</option>
+                {% endfor %}
+              </select>
+              <p style="font-size: 0.8rem; margin-top: 0.3rem; color: #666;">Utilisez cette liste si le produit n'est pas scanné.</p>
+            </div>
+
+            <div class="form-group">
+              <label>Quantité</label>
+              <input id="quantity" name="quantity" type="number" value="1" min="1" {% if not caisse_active %}disabled{% endif %} />
+            </div>
+
+            <div class="btn-group">
+              <button type="submit" class="btn btn-primary" {% if not caisse_active %}disabled{% endif %}>➕ Ajouter</button>
+              <button type="button" class="btn btn-danger" onclick="clearCart()" {% if not caisse_active %}disabled{% endif %}>🗑️ Vider</button>
+            </div>
+          </form>
+          
+          <!-- Formulaire caché pour vider le panier -->
+          <form method="post" id="form-clear" style="display: none;">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="clear" />
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANIER -->
+    <div class="card">
+      <div class="card-header">🛒 Panier</div>
+      <div class="card-body">
+        {% if cart %}
+        <div class="cart-header">
+          <h3 style="margin: 0; font-size: 0.95rem;">Articles</h3>
+          <span class="badge">{{ cart|length }}</span>
+        </div>
+
+        <table class="cart-table">
+          <thead>
+            <tr>
+              <th>Produit</th>
+              <th class="align-right">Qté</th>
+              <th class="align-right">PU</th>
+              <th class="align-right">Total</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for key, item in cart.items %}
+            <tr id="cart-row-{{ key }}">
+              <td>{{ item.name }}</td>
+              <td class="align-right">
+                <input type="number" min="1" value="{{ item.quantity }}" class="cart-qty" data-key="{{ key }}" />
+              </td>
+              <td class="align-right">
+                <input type="number" step="0.01" value="{{ item.price }}" class="cart-price" data-key="{{ key }}" style="width: 80px;" />
+              </td>
+              <td class="align-right"><strong class="item-total" data-key="{{ key }}">{{ item.total|fcfa_amount }}</strong></td>
+              <td style="text-align: right;">
+                <form method="post" style="display: inline;">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="remove" />
+                  <input type="hidden" name="key" value="{{ key }}" />
+                  <button type="submit" class="remove-btn">✕</button>
+                </form>
+              </td>
+            </tr>
+            <!-- Formulaire caché pour mise à jour -->
+            <form method="post" id="form-update-{{ key }}" style="display: none;">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="update" />
+              <input type="hidden" name="key" value="{{ key }}" />
+              <input type="hidden" name="quantity" id="qty-{{ key }}" />
+              <input type="hidden" name="price" id="price-{{ key }}" />
+            </form>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        <div class="cart-summary">
+          <div class="summary-row">
+            <span>Sous-total</span>
+            <span>{{ total|fcfa_amount }}</span>
+          </div>
+          {% if applied_discount > 0 %}
+          <div class="summary-row" style="color: var(--success);">
+            <span>Remise ({{ applied_discount }}%)</span>
+            <span>-{{ applied_discount }}</span>
+          </div>
+          {% endif %}
+          <div class="summary-row total">
+            <span>TOTAL</span>
+            <span>{{ total|fcfa_amount }}</span>
+          </div>
+        </div>
+
+        <form method="post" id="form-checkout">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="checkout" />
+
+          <div class="form-group">
+            <label>Mode de paiement</label>
+            <select id="payment_method" name="payment_method">
+              {% for code, label in payment_methods %}
+              <option value="{{ code }}">{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <div class="payment-grid">
+            <button type="button" class="payment-btn payment-cash" onclick="setPaymentAndFocus('ESP')">💵 Espèces</button>
+            <button type="button" class="payment-btn payment-card" onclick="setPaymentAndFocus('CB')">💳 Carte</button>
+            <button type="button" class="payment-btn payment-orange" onclick="setPaymentAndFocus('OM')">📱 Orange Money</button>
+            <button type="button" class="payment-btn payment-wave" onclick="setPaymentAndFocus('WAV')">🌐 Wave</button>
+            <button type="button" class="payment-btn payment-check" onclick="setPaymentAndFocus('CHQ')">📄 Chèque</button>
+          </div>
+
+          <!-- Champ Orange Money -->
+          <div class="form-group" id="field-orange-money" style="display: none;">
+            <label>N° de téléphone Orange Money</label>
+            <input type="text" id="payment_phone_om" name="payment_phone_om" placeholder="ex: 70 00 00 00" />
+          </div>
+
+          <!-- Champ Wave -->
+          <div class="form-group" id="field-wave" style="display: none;">
+            <label>Identifiant Wave (téléphone ou ID)</label>
+            <input type="text" id="payment_phone_wave" name="payment_phone_wave" placeholder="ex: 70 11 22 33" />
+          </div>
+
+          <!-- ÉTAPE 1: Confirmer le montant -->
+          <div id="step1-amount" style="display: block;">
+            <div class="form-group">
+              <label>Montant à payer: <strong>{{ total|floatformat:2 }}&nbsp;FCFA</strong></label>
+              <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem;">
+                <input id="payment_amount" type="number" step="0.01" name="payment_amount" value="{{ total }}" />
+                <button type="button" class="btn btn-primary" id="confirm-amount-btn" onclick="confirmAmount()" style="white-space: nowrap;">✓ Confirmer</button>
+              </div>
+              <p style="font-size: 0.8rem; color: #666;"><span id="amount-hint">Appuyez sur <kbd style="background: #f0f0f0; padding: 0.2rem 0.4rem; border-radius: 3px;">Entrée</kbd> pour confirmer</span></p>
+            </div>
+
+            <div class="form-group" id="cash-given-group" style="display: none;">
+              <label>Montant donné par le client</label>
+              <input id="cash_given" type="number" step="0.01" min="0" placeholder="Ex: 5000" />
+              <p style="font-size: 0.8rem; color: #666; margin-top: 0.3rem;">Saisissez le montant remis pour calculer automatiquement la monnaie.</p>
+
+              <div class="change-box" id="change-box">
+                <div class="change-row">
+                  <span>Montant donné</span>
+                  <span id="cash-given-display">0,00 FCFA</span>
+                </div>
+                <div class="change-row">
+                  <span>Monnaie à rendre</span>
+                  <span id="change-due-display" class="change-due">0,00 FCFA</span>
+                </div>
+                <div class="change-row" id="change-missing-row" style="display: none;">
+                  <span>Reste à payer</span>
+                  <span id="change-missing-display" class="change-missing">0,00 FCFA</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ÉTAPE 2: Montant confirmé + Valider le panier -->
+          <div id="step2-validation" style="display: none;">
+            <div style="background: #d4edda; border: 1px solid #c3e6cb; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;">
+              <p style="margin: 0; color: #155724;"><strong>✓ Montant confirmé :</strong></p>
+              <p style="margin: 0.5rem 0 0 0; font-size: 1.5rem; color: #155724; font-weight: bold;"><span id="confirmed-amount"></span> FCFA</p>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" id="submit-btn">📥 Enregistrer la vente</button>
+            <button type="button" class="btn btn-success btn-lg" id="print-btn" style="display:none; margin-top: 0.5rem;" onclick="openReceipt()">🖨️ Imprimer le ticket</button>
+            <button type="button" class="btn btn-secondary" onclick="editAmount()" style="width: 100%; margin-top: 0.5rem;">← Modifier le montant</button>
+          </div>
+        </form>
+        {% else %}
+        <div class="empty-cart">
+          <p style="font-size: 3rem;">🛒</p>
+          <p><strong>Panier vide</strong></p>
+          <p style="font-size: 0.85rem;">Scannez un produit</p>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- CALCULATRICE -->
+    <div class="card">
+      <div class="card-header">🧮 Calculatrice</div>
+      <div class="card-body">
+        <div class="calc-display" id="calc-display">0</div>
+        
+        <div class="numpad">
+          <button class="numpad-btn" onclick="calcDigit('7')">7</button>
+          <button class="numpad-btn" onclick="calcDigit('8')">8</button>
+          <button class="numpad-btn" onclick="calcDigit('9')">9</button>
+          <button class="numpad-btn" onclick="calcDigit('4')">4</button>
+          <button class="numpad-btn" onclick="calcDigit('5')">5</button>
+          <button class="numpad-btn" onclick="calcDigit('6')">6</button>
+          <button class="numpad-btn" onclick="calcDigit('1')">1</button>
+          <button class="numpad-btn" onclick="calcDigit('2')">2</button>
+          <button class="numpad-btn" onclick="calcDigit('3')">3</button>
+          <button class="numpad-btn" style="grid-column: span 2;" onclick="calcDigit('0')">0</button>
+          <button class="numpad-btn" onclick="calcDigit('.')">.</button>
+        </div>
+
+        <div class="btn-group" style="margin-bottom: 0;">
+          <button class="btn btn-primary" onclick="calcClear()">C</button>
+          <button class="btn btn-danger" onclick="calcBack()">← Back</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let receiptPopup = null;
+
+    let calcVal = '0';
+    let calcTargetFieldId = null;
+
+    function parseMoney(value) {
+      if (value === null || value === undefined || value === '') {
+        return 0;
+      }
+      return parseFloat(String(value).replace(',', '.')) || 0;
+    }
+
+    function formatMoney(value) {
+      return new Intl.NumberFormat('fr-FR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(value) + ' FCFA';
+    }
+
+    function getPaymentAmountField() {
+      return document.getElementById('payment_amount');
+    }
+
+    function getCashGivenField() {
+      return document.getElementById('cash_given');
+    }
+
+    function setCalcTarget(fieldId) {
+      const field = document.getElementById(fieldId);
+      if (!field) {
+        calcTargetFieldId = null;
+        calcVal = '0';
+        updateCalcDisplay();
+        return;
+      }
+
+      calcTargetFieldId = fieldId;
+      calcVal = field.value || '0';
+      updateCalcDisplay();
+      field.focus();
+      field.select();
+    }
+
+    function toggleCashGivenField() {
+      const paymentMethodField = document.getElementById('payment_method');
+      const cashGroup = document.getElementById('cash-given-group');
+      const cashField = getCashGivenField();
+      const isCash = paymentMethodField && paymentMethodField.value === 'ESP';
+
+      if (!cashGroup) {
+        return;
+      }
+
+      cashGroup.style.display = isCash ? 'block' : 'none';
+      if (!isCash && cashField) {
+        cashField.value = '';
+      }
+      updateChangeDue();
+    }
+
+    function updateChangeDue() {
+      const paymentField = getPaymentAmountField();
+      const cashField = getCashGivenField();
+      const changeBox = document.getElementById('change-box');
+      const cashDisplay = document.getElementById('cash-given-display');
+      const changeDueDisplay = document.getElementById('change-due-display');
+      const missingRow = document.getElementById('change-missing-row');
+      const missingDisplay = document.getElementById('change-missing-display');
+      const paymentMethodField = document.getElementById('payment_method');
+
+      if (!paymentField || !cashField || !changeBox || !cashDisplay || !changeDueDisplay || !missingRow || !missingDisplay) {
+        return;
+      }
+
+      if (!paymentMethodField || paymentMethodField.value !== 'ESP') {
+        changeBox.classList.remove('active');
+        missingRow.style.display = 'none';
+        changeDueDisplay.textContent = formatMoney(0);
+        cashDisplay.textContent = formatMoney(0);
+        return;
+      }
+
+      const amountToPay = parseMoney(paymentField.value);
+      const amountGiven = parseMoney(cashField.value);
+      const changeDue = Math.max(amountGiven - amountToPay, 0);
+      const missingAmount = Math.max(amountToPay - amountGiven, 0);
+
+      changeBox.classList.add('active');
+      cashDisplay.textContent = formatMoney(amountGiven);
+      changeDueDisplay.textContent = formatMoney(changeDue);
+
+      if (missingAmount > 0) {
+        missingRow.style.display = 'flex';
+        missingDisplay.textContent = formatMoney(missingAmount);
+      } else {
+        missingRow.style.display = 'none';
+      }
+    }
+    
+    function updateCalcDisplay() {
+      document.getElementById('calc-display').textContent = calcVal;
+    }
+    
+    function calcDigit(d) {
+      if (calcVal === '0' && d !== '.') calcVal = d;
+      else if (d === '.' && calcVal.includes('.')) return;
+      else if (calcVal.length < 15) calcVal += d;
+      updateCalcDisplay();
+      
+      if (calcTargetFieldId) {
+        const field = document.getElementById(calcTargetFieldId);
+        if (field) {
+          field.value = calcVal;
+          if (calcTargetFieldId === 'cash_given') {
+            updateChangeDue();
+          }
+        }
+      }
+    }
+    
+    function calcClear() {
+      calcVal = '0';
+      updateCalcDisplay();
+      if (calcTargetFieldId) {
+        const field = document.getElementById(calcTargetFieldId);
+        if (field) {
+          field.value = '0';
+          if (calcTargetFieldId === 'cash_given') {
+            updateChangeDue();
+          }
+        }
+      }
+    }
+    
+    function calcBack() {
+      calcVal = calcVal.length > 1 ? calcVal.slice(0, -1) : '0';
+      updateCalcDisplay();
+      if (calcTargetFieldId) {
+        const field = document.getElementById(calcTargetFieldId);
+        if (field) {
+          field.value = calcVal;
+          if (calcTargetFieldId === 'cash_given') {
+            updateChangeDue();
+          }
+        }
+      }
+    }
+    
+    function setPaymentAndFocus(method) {
+      // Définir la méthode de paiement
+      document.getElementById('payment_method').value = method;
+      
+      // Afficher/masquer les champs supplémentaires selon le mode
+      const fieldOM = document.getElementById('field-orange-money');
+      const fieldWave = document.getElementById('field-wave');
+      
+      fieldOM.style.display = (method === 'OM') ? 'block' : 'none';
+      fieldWave.style.display = (method === 'WAV') ? 'block' : 'none';
+
+      toggleCashGivenField();
+
+      if (method === 'ESP') {
+        setCalcTarget('cash_given');
+      } else {
+        setCalcTarget('payment_amount');
+      }
+    }
+    
+    // Quand on modifie le montant directement
+    const paymentAmountInput = getPaymentAmountField();
+    if (paymentAmountInput) {
+      paymentAmountInput.addEventListener('input', function() {
+        if (calcTargetFieldId === 'payment_amount') {
+          calcVal = this.value || '0';
+          updateCalcDisplay();
+        }
+        updateChangeDue();
+      });
+
+      paymentAmountInput.addEventListener('focus', function() {
+        setCalcTarget('payment_amount');
+      });
+    }
+
+    const cashGivenInput = getCashGivenField();
+    if (cashGivenInput) {
+      cashGivenInput.addEventListener('input', function() {
+        if (calcTargetFieldId === 'cash_given') {
+          calcVal = this.value || '0';
+          updateCalcDisplay();
+        }
+        updateChangeDue();
+      });
+
+      cashGivenInput.addEventListener('focus', function() {
+        setCalcTarget('cash_given');
+      });
+    }
+
+    const paymentMethodSelect = document.getElementById('payment_method');
+    if (paymentMethodSelect) {
+      paymentMethodSelect.addEventListener('change', function() {
+        toggleCashGivenField();
+      });
+    }
+    
+    // Fonction pour confirmer le montant
+    function confirmAmount() {
+      const amount = document.getElementById('payment_amount').value;
+      const amountNum = parseFloat(amount);
+      
+      if (isNaN(amountNum) || amountNum <= 0) {
+        alert('Veuillez entrer un montant valide');
+        document.getElementById('payment_amount').focus();
+        return;
+      }
+
+      const paymentMethodField = document.getElementById('payment_method');
+      const cashField = getCashGivenField();
+      if (paymentMethodField && paymentMethodField.value === 'ESP' && cashField) {
+        const amountGiven = parseMoney(cashField.value);
+        if (amountGiven < amountNum) {
+          alert('Le montant donné est insuffisant pour finaliser ce paiement en espèces.');
+          cashField.focus();
+          cashField.select();
+          return;
+        }
+      }
+      
+      // Afficher le montant confirmé
+      document.getElementById('confirmed-amount').textContent = new Intl.NumberFormat('fr-FR', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(amountNum);
+      
+      // Passer à l'étape 2
+      document.getElementById('step1-amount').style.display = 'none';
+      document.getElementById('step2-validation').style.display = 'block';
+      
+      // Focus sur le bouton de validation
+      document.getElementById('submit-btn').focus();
+    }
+    
+    // Fonction pour modifier le montant
+    function editAmount() {
+      // Revenir à l'étape 1
+      document.getElementById('step1-amount').style.display = 'block';
+      document.getElementById('step2-validation').style.display = 'none';
+      
+      // Focus sur l'input du montant
+      setCalcTarget('payment_amount');
+    }
+    
+    // Appuyer sur Entrée dans le montant = confirmer
+    const paymentAmountField = document.getElementById('payment_amount');
+    if (paymentAmountField) {
+      paymentAmountField.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmAmount();
+        }
+      });
+    }
+
+    // Fonctions du pavé numérique pour le champ code-barres
+    function barcodeDigit(d) {
+      const field = document.getElementById('barcode');
+      if (!field) return;
+      field.value = (field.value || '') + d;
+      field.focus();
+    }
+
+    function barcodeBack() {
+      const field = document.getElementById('barcode');
+      if (!field) return;
+      field.value = field.value ? field.value.slice(0, -1) : '';
+      field.focus();
+    }
+
+    function barcodeClear() {
+      const field = document.getElementById('barcode');
+      if (!field) return;
+      field.value = '';
+      field.focus();
+    }
+
+    function openReceipt() {
+      const lastSaleId = '{{ last_sale_id|default:"" }}';
+      if (!lastSaleId) {
+        alert('Aucune vente à imprimer');
+        return;
+      }
+
+      const url = `/pos/print_receipt/${lastSaleId}/`;
+      const popupFeatures = [
+        'popup=yes',
+        'width=420',
+        'height=760',
+        'left=120',
+        'top=80',
+        'resizable=yes',
+        'scrollbars=yes'
+      ].join(',');
+
+      if (receiptPopup && !receiptPopup.closed) {
+        receiptPopup.location.href = url;
+        receiptPopup.focus();
+        return;
+      }
+
+      receiptPopup = window.open(url, 'receipt_print_popup', popupFeatures);
+      if (receiptPopup) {
+        receiptPopup.focus();
+      } else {
+        alert('Le popup a ete bloque par le navigateur. Autorisez les popups pour imprimer le ticket.');
+      }
+    }
+
+    {% if done and last_sale_id %}
+    window.addEventListener('load', function() {
+      setTimeout(function() {
+        openReceipt();
+      }, 250);
+    });
+    {% endif %}
+
+    function barcodeSubmit() {
+      const form = document.getElementById('form-add');
+      if (!form) return;
+      form.submit();
+    }
+
+    const manualProductField = document.getElementById('product_id');
+    if (manualProductField) {
+      manualProductField.addEventListener('change', function() {
+        if (this.value) {
+          const barcodeField = document.getElementById('barcode');
+          if (barcodeField) {
+            barcodeField.value = '';
+          }
+        }
+      });
+    }
+
+    // Soumettre le formulaire d'ajout au panier quand on appuie sur Entrée
+    const barcodeField = document.getElementById('barcode');
+    if (barcodeField) {
+      barcodeField.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const manualField = document.getElementById('product_id');
+          if (manualField) {
+            manualField.value = '';
+          }
+          // Soumettre après une courte pause pour s'assurer que la valeur est enregistrée
+          setTimeout(function() {
+            document.getElementById('form-add').submit();
+          }, 50);
+        }
+      });
+    }
+    
+    // Édition de la quantité et prix dans le panier
+    document.querySelectorAll('.cart-qty, .cart-price').forEach(input => {
+      input.addEventListener('change', function() {
+        const key = this.getAttribute('data-key');
+        const qtyInput = document.querySelector(`.cart-qty[data-key="${key}"]`);
+        const priceInput = document.querySelector(`.cart-price[data-key="${key}"]`);
+        
+        const qty = parseInt(qtyInput.value) || 1;
+        const price = parseFloat(priceInput.value) || 0;
+        
+        if (qty > 0 && price > 0) {
+          // Mettre à jour le total de l'article
+          const itemTotal = qty * price;
+          const itemTotalElem = document.querySelector(`.item-total[data-key="${key}"]`);
+          const formatter = new Intl.NumberFormat('fr-FR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          });
+          itemTotalElem.textContent = formatter.format(itemTotal);
+          
+          // Recalculer le total du panier
+          updateCartTotal();
+          
+          // Remplir les champs cachés et soumettre le formulaire
+          document.getElementById(`qty-${key}`).value = qty;
+          document.getElementById(`price-${key}`).value = price;
+          document.getElementById(`form-update-${key}`).submit();
+        }
+      });
+    });
+    
+    // Fonction pour recalculer le total du panier et mettre à jour le montant à payer
+    function updateCartTotal() {
+      let newTotal = 0;
+      document.querySelectorAll('.item-total').forEach(elem => {
+        const text = elem.textContent.replace(/[^\d,.-]/g, '').replace(',', '.');
+        newTotal += parseFloat(text) || 0;
+      });
+      
+      // Mettre à jour le montant à payer
+      const paymentField = document.getElementById('payment_amount');
+      if (paymentField) {
+        paymentField.value = newTotal.toFixed(2);
+      }
+
+      updateChangeDue();
+      
+      // Réinitialiser l'étape de validation si elle est active
+      const step2 = document.getElementById('step2-validation');
+      if (step2 && step2.style.display !== 'none') {
+        editAmount();
+      }
+    }
+    
+    // Fonction pour vider le panier
+    function clearCart() {
+      if (confirm('Êtes-vous sûr de vouloir vider le panier ?')) {
+        document.getElementById('form-clear').submit();
+      }
+    }
+    
+    const barcodeElement = document.getElementById('barcode');
+    if (barcodeElement) {
+      barcodeElement.focus();
+    }
+
+    toggleCashGivenField();
+    updateChangeDue();
+  </script>
+</body>
+</html>

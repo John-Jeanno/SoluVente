@@ -1,0 +1,122 @@
+{% extends "achats/_print_document_base.html" %}
+
+{% block title %}Facture fournisseur {{ invoice.number }}{% endblock %}
+
+{% block theme_class %}theme-invoice{% endblock %}
+
+{% block document_title %}Facture fournisseur{% endblock %}
+
+{% block document_subtitle %}Piece comptable de reglement fournisseur, preparee pour rapprochement avec le bon de commande et archivage administratif.{% endblock %}
+
+{% block document_reference %}{{ invoice.number }}{% endblock %}
+
+{% block document_meta %}
+  <div>Date facture: {{ invoice.date|date:"d/m/Y" }}</div>
+  <div>Echeance: {{ invoice.due_date|date:"d/m/Y"|default:"-" }}</div>
+  <div>Statut: {{ invoice.get_status_display }}</div>
+{% endblock %}
+
+{% block details %}
+  <div class="detail-grid">
+    <section class="detail-card">
+      <h2>Fournisseur</h2>
+      <div class="detail-list">
+        <div class="detail-line"><span class="detail-label">Nom</span><span class="detail-value">{{ supplier.name }}</span></div>
+        <div class="detail-line"><span class="detail-label">Email</span><span class="detail-value">{{ supplier.email|default:"-" }}</span></div>
+        <div class="detail-line"><span class="detail-label">Telephone</span><span class="detail-value">{{ supplier.phone|default:"-" }}</span></div>
+        <div class="detail-line"><span class="detail-label">Adresse</span><span class="detail-value">{{ supplier.address|default:"-" }}</span></div>
+      </div>
+    </section>
+
+    <section class="detail-card">
+      <h2>Reference comptable</h2>
+      <div class="detail-list">
+        <div class="detail-line"><span class="detail-label">Numero</span><span class="detail-value">{{ invoice.number }}</span></div>
+        <div class="detail-line"><span class="detail-label">Statut</span><span class="detail-value"><span class="badge">{{ invoice.get_status_display }}</span></span></div>
+        <div class="detail-line"><span class="detail-label">Commande</span><span class="detail-value">{% if order %}BC-{{ order.id }}{% else %}-{% endif %}</span></div>
+      </div>
+    </section>
+
+    <section class="detail-card wide">
+      <h2>Montants factures</h2>
+      <div class="detail-list">
+        <div class="detail-line"><span class="detail-label">Montant HT</span><span class="detail-value">{{ invoice.amount_ht|floatformat:2 }} FCFA</span></div>
+        <div class="detail-line"><span class="detail-label">TVA ({{ invoice.vat_rate|floatformat:2 }}%)</span><span class="detail-value">{{ invoice.amount_vat|floatformat:2 }} FCFA</span></div>
+        <div class="detail-line"><span class="detail-label">Montant TTC</span><span class="detail-value">{{ invoice.amount_ttc|floatformat:2 }} FCFA</span></div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block lines %}
+  <section class="lines-card">
+    <div class="lines-card-header">
+      <h2>Detail de facturation</h2>
+      {% if order %}
+      <div class="badge">Bon de commande associe</div>
+      {% else %}
+      <div class="badge">Sans bon de commande</div>
+      {% endif %}
+    </div>
+    {% if order %}
+    <table class="lines-table">
+      <thead>
+        <tr>
+          <th>Produit</th>
+          <th>Quantite</th>
+          <th class="text-right">Prix unitaire</th>
+          <th class="text-right">Montant</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in order.lines.all %}
+        <tr>
+          <td>{{ line.product.name }}</td>
+          <td>{{ line.quantity }}</td>
+          <td class="text-right">{{ line.unit_price|floatformat:2 }}</td>
+          <td class="text-right">{{ line.total|floatformat:2 }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="4">Aucune ligne associee.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div style="padding: 20px; color: #334155;">Aucun bon de commande associe a cette facture fournisseur.</div>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block summary %}
+  <div class="summary-grid">
+    <section class="summary-card">
+      <h2>Reglement</h2>
+      <div class="detail-list">
+        <div class="detail-line"><span class="detail-label">Echeance</span><span class="detail-value">{{ invoice.due_date|date:"d/m/Y"|default:"-" }}</span></div>
+        <div class="detail-line"><span class="detail-label">Etat</span><span class="detail-value">{{ invoice.get_status_display }}</span></div>
+      </div>
+    </section>
+    <section class="summary-card emphasis">
+      <h2>Montant total a regler</h2>
+      <div class="summary-total">
+        <div class="summary-total-label">Total facture TTC</div>
+        <div class="summary-total-value">{{ invoice.amount_ttc|floatformat:2 }} FCFA</div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block signatures %}
+  <div class="signatures">
+    <section class="signature-card">
+      <h2>Visa comptabilite</h2>
+      <div class="signature-line">Controle, imputation et signature</div>
+    </section>
+    <section class="signature-card">
+      <h2>Validation direction</h2>
+      <div class="signature-line">Autorisation de paiement</div>
+    </section>
+  </div>
+{% endblock %}

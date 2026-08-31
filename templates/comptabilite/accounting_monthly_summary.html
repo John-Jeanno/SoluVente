@@ -1,0 +1,138 @@
+{% extends "module_sidebar_base.html" %}
+
+{% block module_title %}Resume mensuel comptable | SoluVente{% endblock %}
+
+{% block module_sidebar_app_label %}comptabilite{% endblock %}
+
+{% block module_extrahead %}
+<style>
+  .summary-shell { max-width: 1200px; margin: 0 auto; display: grid; gap: 18px; }
+  .summary-panel { background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 24px; padding: 24px; box-shadow: 0 16px 32px rgba(15, 23, 42, 0.08); }
+  .summary-panel h1, .summary-panel h2 { margin: 0 0 14px; }
+  .summary-panel p { margin: 0; color: var(--text-secondary); }
+  .toolbar { display: flex; gap: 14px; align-items: end; flex-wrap: wrap; }
+  .toolbar label { display: block; margin-bottom: 8px; font-weight: 700; color: var(--text-secondary); }
+  .toolbar select { min-width: 160px; min-height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); padding: 0 14px; }
+  .toolbar button { min-height: 44px; border: 0; border-radius: 12px; background: #0f62fe; color: #fff; font-weight: 700; padding: 0 18px; cursor: pointer; }
+  .kpi-grid { display: grid; gap: 16px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .kpi-card { border: 1px solid var(--border); border-radius: 20px; padding: 20px; background: var(--bg-primary); }
+  .kpi-label { color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.08em; font-weight: 800; }
+  .kpi-value { margin-top: 12px; font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; }
+  .summary-table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 720px; }
+  th, td { padding: 14px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--text-secondary); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; }
+  thead th { border-bottom-width: 0; }
+  .summary-row td { background: color-mix(in srgb, var(--bg-primary) 94%, white 6%); }
+  .summary-row:nth-child(even) td { background: color-mix(in srgb, var(--bg-primary) 97%, black 3%); }
+  .col-month,
+  .month-cell { color: #1d4ed8; }
+  .col-income,
+  .income-cell { color: #15803d; }
+  .col-expense,
+  .expense-cell { color: #b45309; }
+  .col-balance { color: #0f766e; }
+  .col-month,
+  .col-income,
+  .col-expense,
+  .col-balance {
+    font-weight: 800;
+    border-radius: 14px 14px 0 0;
+  }
+  .col-month { background: rgba(29, 78, 216, 0.12); }
+  .col-income { background: rgba(21, 128, 61, 0.12); }
+  .col-expense { background: rgba(180, 83, 9, 0.14); }
+  .col-balance { background: rgba(15, 118, 110, 0.12); }
+  .month-cell { font-weight: 700; }
+  .income-cell,
+  .expense-cell,
+  .balance-cell { font-weight: 700; }
+  .balance-positive { color: #15803d; }
+  .balance-negative { color: #b91c1c; }
+  tfoot th,
+  tfoot td {
+    border-top: 2px solid var(--border);
+    border-bottom: 0;
+    font-weight: 800;
+    background: color-mix(in srgb, var(--bg-secondary) 90%, white 10%);
+  }
+  .totals-label { color: var(--text-primary); }
+  @media (max-width: 960px) {
+    .kpi-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block module_content %}
+<div class="summary-shell">
+  <section class="summary-panel">
+    <h1>Resume mensuel comptable</h1>
+    <p>Vue annuelle consolidee des encaissements, decaissements et soldes mensuels issus de toutes les sources de tresorerie et de comptabilite.</p>
+  </section>
+
+  <section class="summary-panel">
+    <form method="get" class="toolbar">
+      <div>
+        <label for="year">Annee</label>
+        <select id="year" name="year">
+          {% for candidate in available_years %}
+          <option value="{{ candidate }}" {% if candidate == year %}selected{% endif %}>{{ candidate }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div>
+        <button type="submit">Actualiser</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="kpi-grid">
+    <article class="kpi-card">
+      <div class="kpi-label">Total recettes</div>
+      <div class="kpi-value">{{ total_recettes|floatformat:2 }}</div>
+    </article>
+    <article class="kpi-card">
+      <div class="kpi-label">Total depenses</div>
+      <div class="kpi-value">{{ total_depenses|floatformat:2 }}</div>
+    </article>
+    <article class="kpi-card">
+      <div class="kpi-label">Solde annuel</div>
+      <div class="kpi-value">{{ total_difference|floatformat:2 }}</div>
+    </article>
+  </section>
+
+  <section class="summary-panel">
+    <h2>Details mensuels</h2>
+    <div class="summary-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th class="col-month">Mois</th>
+            <th class="col-income">Recettes</th>
+            <th class="col-expense">Depenses</th>
+            <th class="col-balance">Solde</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for month in months_data %}
+          <tr class="summary-row">
+            <td class="month-cell">{{ month.month_name }}</td>
+            <td class="income-cell">{{ month.recettes|floatformat:2 }} FCFA</td>
+            <td class="expense-cell">{{ month.depenses|floatformat:2 }} FCFA</td>
+            <td class="balance-cell {% if month.difference >= 0 %}balance-positive{% else %}balance-negative{% endif %}">{{ month.difference|floatformat:2 }} FCFA</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot>
+          <tr>
+            <th class="totals-label">Totaux</th>
+            <td class="income-cell">{{ total_recettes|floatformat:2 }} FCFA</td>
+            <td class="expense-cell">{{ total_depenses|floatformat:2 }} FCFA</td>
+            <td class="balance-cell {% if total_difference >= 0 %}balance-positive{% else %}balance-negative{% endif %}">{{ total_difference|floatformat:2 }} FCFA</td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}

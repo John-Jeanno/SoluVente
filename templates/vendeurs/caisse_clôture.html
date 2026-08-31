@@ -1,0 +1,45 @@
+{% extends "vendeurs/_vendor_page_base.html" %}
+
+{% block page_title %}Cloture de caisse{% endblock %}
+{% block title_text %}Cloture de caisse{% endblock %}
+{% block subtitle_text %}Renseignez le montant constate a la fermeture pour finaliser la session de caisse.{% endblock %}
+
+{% block content %}
+  <section class="grid">
+    <article class="panel">
+      <h2>Controle avant cloture</h2>
+      <div class="summary-list">
+        <div class="summary-row"><span>Montant d'ouverture</span><strong>{{ caisse.montant_ouverture|floatformat:2 }} FCFA</strong></div>
+        <div class="summary-row"><span>Montant encaisse</span><strong>{{ montant_encaissé|floatformat:2 }} FCFA</strong></div>
+        <div class="summary-row"><span>Montant attendu</span><strong>{{ montant_attendu|floatformat:2 }} FCFA</strong></div>
+        <div class="summary-row"><span>Ouverture session</span><strong>{{ caisse.timestamp_ouverture|date:"d/m/Y H:i" }}</strong></div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2>Saisir la cloture</h2>
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-grid">
+          <div class="field">
+            <label for="montant_cloture">Montant constate</label>
+            <input id="montant_cloture" type="number" name="montant_clôture" min="0" step="0.01" value="{{ montant_attendu|floatformat:2 }}" required>
+          </div>
+          <div class="field">
+            <label for="montant_attendu">Montant attendu</label>
+            <input id="montant_attendu" type="text" value="{{ montant_attendu|floatformat:2 }} FCFA" readonly>
+          </div>
+          <div class="field full">
+            <label for="notes">Notes de cloture</label>
+            <textarea id="notes" name="notes" placeholder="Indiquez tout ecart, incident ou remarque constatee a la fermeture."></textarea>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="submit" class="btn warning">Cloturer la caisse</button>
+          <a href="/vendeur/caisse/rapport/" class="btn">Retour au rapport</a>
+        </div>
+      </form>
+    </article>
+  </section>
+{% endblock %}

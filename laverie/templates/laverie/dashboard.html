@@ -1,0 +1,502 @@
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laverie auto</title>
+  <style>
+    :root {
+      --navy: #16324f;
+      --sky: #2a9d8f;
+      --sand: #f4efe6;
+      --ink: #1f2933;
+      --muted: #6b7280;
+      --danger: #c0392b;
+      --card: #ffffff;
+      --border: #d7dde5;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: linear-gradient(180deg, #eef6fb 0%, var(--sand) 100%);
+      color: var(--ink);
+    }
+
+    .page {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 2.2rem;
+      color: var(--navy);
+    }
+
+    .hero p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      max-width: 780px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: end;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(22, 50, 79, 0.08);
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 20px;
+      backdrop-filter: blur(10px);
+    }
+
+    .toolbar label,
+    .panel label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--navy);
+    }
+
+    input,
+    select,
+    textarea,
+    button {
+      font: inherit;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fff;
+    }
+
+    textarea { min-height: 92px; resize: vertical; }
+
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background: var(--navy);
+      color: #fff;
+    }
+
+    .btn-accent {
+      background: var(--sky);
+      color: #fff;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .card,
+    .panel {
+      background: var(--card);
+      border: 1px solid rgba(22, 50, 79, 0.08);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 14px 36px rgba(22, 50, 79, 0.08);
+    }
+
+    .card small {
+      color: var(--muted);
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .card strong {
+      font-size: 1.6rem;
+      color: var(--navy);
+    }
+
+    .panel h2 {
+      margin-top: 0;
+      color: var(--navy);
+      font-size: 1.2rem;
+    }
+
+    .panel p.meta {
+      color: var(--muted);
+      margin-top: -8px;
+      margin-bottom: 16px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .form-grid .full {
+      grid-column: 1 / -1;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #edf1f5;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: rgba(42, 157, 143, 0.12);
+      color: var(--sky);
+    }
+
+    .message {
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+
+    .message.success {
+      background: #e8f7f4;
+      color: #136f63;
+    }
+
+    .message.danger {
+      background: #fdecea;
+      color: var(--danger);
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 18px;
+    }
+
+    @media (max-width: 1100px) {
+      .stats,
+      .grid,
+      .split,
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <div class="hero">
+      <div>
+        <h1>Laverie auto</h1>
+        <p>Suivi des véhicules, des propriétaires, des tarifs de lavage et de l’activité quotidienne ou sur période.</p>
+      </div>
+      <div>
+        <a href="/admin/laverie/" class="btn btn-primary" style="text-decoration: none; display: inline-block;">Administration laverie</a>
+        <a href="/laverie/rapport-laveurs/" class="btn btn-accent" style="text-decoration: none; display: inline-block; margin-left: 8px;">Rapport laveurs</a>
+      </div>
+    </div>
+
+    {% if message %}
+    <div class="message {{ message_type }}">{{ message }}</div>
+    {% endif %}
+
+    <form method="get" class="toolbar">
+      <div>
+        <label for="start_date">Début</label>
+        <input type="date" id="start_date" name="start_date" value="{{ start_date|date:'Y-m-d' }}">
+      </div>
+      <div>
+        <label for="end_date">Fin</label>
+        <input type="date" id="end_date" name="end_date" value="{{ end_date|date:'Y-m-d' }}">
+      </div>
+      <div>
+        <button type="submit" class="btn btn-primary">Filtrer la période</button>
+      </div>
+    </form>
+
+    <section class="stats">
+      <div class="card">
+        <small>Voitures aujourd’hui</small>
+        <strong>{{ stats.nb_vehicules_jour }}</strong>
+      </div>
+      <div class="card">
+        <small>Chiffre d’affaires du jour</small>
+        <strong>{{ stats.ca_jour|fcfa_amount }}</strong>
+      </div>
+      <div class="card">
+        <small>Voitures sur période</small>
+        <strong>{{ stats.nb_vehicules_periode }}</strong>
+      </div>
+      <div class="card">
+        <small>Panier moyen</small>
+        <strong>{{ stats.panier_moyen|fcfa_amount }}</strong>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="panel">
+        <h2>Enregistrer un lavage</h2>
+        <p class="meta">Créez rapidement un passage en sélectionnant le véhicule, le tarif, le laveur et le mode de paiement.</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="create_lavage">
+          <div class="form-grid">
+            <div class="full">
+              <label for="vehicule_id">Véhicule</label>
+              <select id="vehicule_id" name="vehicule_id" required>
+                <option value="">-- Choisir un véhicule --</option>
+                {% for vehicle in vehicles %}
+                <option value="{{ vehicle.id }}">{{ vehicle.immatriculation }} - {{ vehicle.marque }} {{ vehicle.modele }} - {{ vehicle.proprietaire.nom_complet }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="full">
+              <label for="tarif_id">Tarif de lavage</label>
+              <select id="tarif_id" name="tarif_id" required>
+                <option value="">-- Choisir un tarif --</option>
+                {% for tarif in tarifs %}
+                <option value="{{ tarif.id }}">{{ tarif.categorie.nom }} - {{ tarif.get_type_service_display }} - {{ tarif.prix|fcfa_amount }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="laveur_id">Laveur assigné</label>
+              <select id="laveur_id" name="laveur_id">
+                <option value="">-- Aucun laveur assigné --</option>
+                {% for laveur in laveurs %}
+                <option value="{{ laveur.id }}">{{ laveur.nom_complet }}{% if laveur.telephone %} - {{ laveur.telephone }}{% endif %}</option>
+                {% endfor %}
+              </select>
+              {% if not laveurs %}
+              <div class="meta">Aucun laveur actif. Ajoutez-en depuis l’administration.</div>
+              {% endif %}
+            </div>
+            <div>
+              <label for="prix_applique">Prix appliqué</label>
+              <input type="number" step="0.01" id="prix_applique" name="prix_applique" placeholder="Laisser vide pour prix tarifaire">
+            </div>
+            <div>
+              <label for="mode_paiement">Mode de paiement</label>
+              <select id="mode_paiement" name="mode_paiement">
+                {% for code, label in mode_paiement_choices %}
+                <option value="{{ code }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label for="statut">Statut</label>
+              <select id="statut" name="statut">
+                {% for code, label in statut_choices %}
+                <option value="{{ code }}">{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="full">
+              <label for="observations">Observations</label>
+              <textarea id="observations" name="observations" placeholder="Précisions sur l’état du véhicule, options, remarques..."></textarea>
+            </div>
+            <div class="full">
+              <button type="submit" class="btn btn-accent">Enregistrer le lavage</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>Indicateurs clés</h2>
+        <p class="meta">Vue rapide de l’activité et de la base clients/véhicules.</p>
+        <table>
+          <tbody>
+            <tr><th>Chiffre d’affaires période</th><td>{{ stats.ca_periode|fcfa_amount }}</td></tr>
+            <tr><th>Lavages terminés / livrés</th><td>{{ stats.nb_termines_periode }}</td></tr>
+            <tr><th>Lavages affectés à un laveur</th><td>{{ stats.nb_affectes_periode }}</td></tr>
+            <tr><th>Laveurs actifs</th><td>{{ stats.nb_laveurs }}</td></tr>
+            <tr><th>Propriétaires enregistrés</th><td>{{ stats.nb_proprietaires }}</td></tr>
+            <tr><th>Véhicules actifs</th><td>{{ stats.nb_vehicules }}</td></tr>
+            <tr><th>Tarifs actifs</th><td>{{ stats.nb_tarifs }}</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="split">
+      <div class="panel">
+        <h2>Tarifs de lavage</h2>
+        <p class="meta">Prix par catégorie de véhicule et type de service.</p>
+        {% if tarifs %}
+        <table>
+          <thead>
+            <tr>
+              <th>Catégorie</th>
+              <th>Service</th>
+              <th>Prix</th>
+              <th>Durée</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for tarif in tarifs %}
+            <tr>
+              <td>{{ tarif.categorie.nom }}</td>
+              <td>{{ tarif.get_type_service_display }}</td>
+              <td>{{ tarif.prix|fcfa_amount }}</td>
+              <td>{{ tarif.duree_estimee_minutes }} min</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucun tarif enregistré pour le moment.</div>
+        {% endif %}
+      </div>
+
+      <div class="panel">
+        <h2>Répartition par catégorie</h2>
+        <p class="meta">Nombre de véhicules lavés sur la période sélectionnée.</p>
+        {% if categories_data %}
+        <table>
+          <thead>
+            <tr>
+              <th>Catégorie</th>
+              <th>Nombre</th>
+              <th>Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in categories_data %}
+            <tr>
+              <td>{{ row.vehicule__categorie__nom }}</td>
+              <td><span class="badge">{{ row.total }}</span></td>
+              <td>{{ row.montant|fcfa_amount }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucun lavage sur cette période.</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top: 20px;">
+      <h2>Performance par laveur</h2>
+      <p class="meta">Nombre de véhicules traités et chiffre d’affaires associé sur la période sélectionnée.</p>
+      {% if performance_laveurs %}
+      <table>
+        <thead>
+          <tr>
+            <th>Laveur</th>
+            <th>Lavages</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in performance_laveurs %}
+          <tr>
+            <td>{{ row.laveur__nom_complet }}</td>
+            <td><span class="badge">{{ row.total }}</span></td>
+            <td>{{ row.montant|fcfa_amount }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Aucun lavage affecté à un laveur sur cette période.</div>
+      {% endif %}
+    </section>
+
+    <section class="panel" style="margin-top: 20px;">
+      <h2>Derniers lavages</h2>
+      <p class="meta">Historique récent avec le véhicule, le propriétaire, le laveur, le service et le prix appliqué.</p>
+      {% if recent_lavages %}
+      <table>
+        <thead>
+          <tr>
+            <th>Référence</th>
+            <th>Véhicule</th>
+            <th>Propriétaire</th>
+            <th>Laveur</th>
+            <th>Service</th>
+            <th>Prix</th>
+            <th>Statut</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for lavage in recent_lavages %}
+          <tr>
+            <td>{{ lavage.reference }}</td>
+            <td>{{ lavage.vehicule.immatriculation }}<br>{{ lavage.vehicule.marque }} {{ lavage.vehicule.modele }}</td>
+            <td>{{ lavage.vehicule.proprietaire.nom_complet }}<br>{{ lavage.vehicule.proprietaire.telephone }}</td>
+            <td>{% if lavage.laveur %}{{ lavage.laveur.nom_complet }}{% else %}<span class="meta">Non affecté</span>{% endif %}</td>
+            <td>{{ lavage.tarif.get_type_service_display }}</td>
+            <td>{{ lavage.prix_applique|fcfa_amount }}</td>
+            <td><span class="badge">{{ lavage.get_statut_display }}</span></td>
+            <td>{{ lavage.date_reception|date:'d/m/Y H:i' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Aucun lavage enregistré pour le moment.</div>
+      {% endif %}
+    </section>
+  </div>
+</body>
+</html>

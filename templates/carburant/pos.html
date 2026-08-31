@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vente Carburant</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #0b1220; color: #e5e7eb; }
+    .wrap { max-width: 900px; margin: 0 auto; padding: 20px; }
+    .panel { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; }
+    label { display: block; margin-bottom: 6px; color: #9ca3af; }
+    input, select, button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 10px; }
+    input, select { background: #0f172a; color: #e5e7eb; }
+    button { background: #22c55e; color: #fff; font-weight: 700; cursor: pointer; }
+    .top a { color: #7dd3fc; }
+    .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; font-weight: 700; }
+    .ok { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4); color: #86efac; }
+    .ko { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); color: #fca5a5; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top"><a href="/carburant/">← Retour tableau de bord</a></div>
+    <h1>⛽ Nouvelle vente carburant</h1>
+    <div class="panel">
+      {% if message %}<div class="alert {% if message_type == 'danger' %}ko{% else %}ok{% endif %}">{{ message }}</div>{% endif %}
+
+      {% if setup_required %}
+      <p>Configuration requise. <a href="/carburant/">Initialiser la station</a>.</p>
+      {% endif %}
+
+      <form method="post" action="/carburant/pos/">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="vente">
+
+        <label>Pompe</label>
+        <select name="pompe_id" required>
+          <option value="">-- Sélectionner --</option>
+          {% for p in pompes %}
+          <option value="{{ p.id }}">{{ p.nom }} — {{ p.citerne.get_type_carburant_display }} (stock {{ p.citerne.stock_actuel_litres|floatformat:2 }} L){% if p.active_assignment %} — pompiste {{ p.active_assignment.pompiste.full_name }}{% endif %}</option>
+          {% endfor %}
+        </select>
+
+        <p style="margin-top:-4px;color:#9ca3af;">Les ventes sont rattachées automatiquement au pompiste affecté à la pompe. Si une pompe est affectée à un autre vendeur, la vente est bloquée.</p>
+
+        <label>Litres vendus</label>
+        <input type="number" step="0.001" min="0.001" name="litres" required>
+
+        <label>Prix unitaire (FCFA)</label>
+        <input type="number" step="0.01" min="1" name="prix_unitaire" required>
+
+        <label>Mode de paiement</label>
+        <select name="mode_paiement">
+          {% for val, label in modes %}
+          <option value="{{ val }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+
+        <label>Plaque véhicule</label>
+        <input type="text" name="plaque_vehicule" maxlength="20">
+
+        <label>Client (optionnel)</label>
+        <input type="text" name="client_info" maxlength="200">
+
+        <label>Notes</label>
+        <input type="text" name="notes">
+
+        <button type="submit">Enregistrer la vente</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>

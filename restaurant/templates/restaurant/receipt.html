@@ -1,0 +1,110 @@
+{% load currency_filters %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ticket Restaurant {{ sale.reference }}</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "Courier New", monospace;
+      background: #ffffff;
+      color: #111827;
+      padding: 16px;
+    }
+
+    .ticket {
+      width: min(420px, 100%);
+      margin: 0 auto;
+      border: 1px dashed #9ca3af;
+      padding: 18px;
+    }
+
+    h1, h2, p {
+      margin: 0;
+    }
+
+    .center {
+      text-align: center;
+    }
+
+    .muted {
+      color: #6b7280;
+      font-size: 0.9rem;
+    }
+
+    .line {
+      border-top: 1px dashed #9ca3af;
+      margin: 14px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+
+    th, td {
+      padding: 6px 0;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th:last-child,
+    td:last-child {
+      text-align: right;
+    }
+
+    .total {
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+  </style>
+</head>
+<body onload="window.print()">
+  <div class="ticket">
+    <div class="center">
+      <h1>RESTAURANT</h1>
+      <p class="muted">SoluVente POS</p>
+    </div>
+
+    <div class="line"></div>
+
+    <p><strong>Reference:</strong> {{ sale.reference }}</p>
+    <p><strong>Date:</strong> {{ sale.date|date:'d/m/Y H:i' }}</p>
+    <p><strong>Vendeur:</strong> {% if sale.vendeur %}{{ sale.vendeur.full_name }}{% else %}-{% endif %}</p>
+    <p><strong>Table:</strong> {% if sale.table %}{{ sale.table.name }}{% else %}-{% endif %}</p>
+    <p><strong>Caisse:</strong> {% if sale.caisse_session %}{{ sale.caisse_session }}{% else %}-{% endif %}</p>
+
+    <div class="line"></div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Article</th>
+          <th>Montant</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in items %}
+        <tr>
+          <td>{{ item.product.name }} x{{ item.quantity }}</td>
+          <td>{{ item.total_price|fcfa_amount }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div class="line"></div>
+
+    <p><strong>Paiement:</strong> {% if payment %}{{ payment.get_method_display }}{% else %}-{% endif %}</p>
+    <p class="total"><strong>Total:</strong> {{ sale.total|fcfa_amount }}</p>
+
+    {% if sale.notes %}
+    <div class="line"></div>
+    <p><strong>Notes:</strong> {{ sale.notes }}</p>
+    {% endif %}
+  </div>
+</body>
+</html>

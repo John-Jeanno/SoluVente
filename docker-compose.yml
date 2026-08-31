@@ -1,0 +1,35 @@
+services:
+  web:
+    build: .
+    container_name: soluvente-web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DJANGO_SQLITE_PATH: /app/data/db.sqlite3
+    volumes:
+      - sqlite_data:/app/data
+      - static_data:/app/staticfiles
+      - media_data:/app/media
+    expose:
+      - "8000"
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: soluvente-nginx
+    restart: unless-stopped
+    depends_on:
+      - web
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./deploy/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - static_data:/app/staticfiles:ro
+      - media_data:/app/media:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+
+volumes:
+  sqlite_data:
+  static_data:
+  media_data:

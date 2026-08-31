@@ -1,0 +1,127 @@
+<style>
+  .table-container {
+    background: var(--bg-secondary);
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+    margin-bottom: 2rem;
+  }
+
+  .modern-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+  }
+
+  .modern-table thead {
+    background: linear-gradient(90deg, rgba(14, 165, 233, 0.15), rgba(15, 23, 42, 0.15));
+    border-bottom: 2px solid var(--primary);
+  }
+
+  .modern-table th {
+    padding: 0.9rem 1rem;
+    text-align: left;
+    font-weight: 700;
+    color: var(--primary);
+    text-transform: uppercase;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+  }
+
+  .modern-table tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: all 0.2s ease;
+  }
+
+  .modern-table tbody tr:hover {
+    background: rgba(14, 165, 233, 0.08);
+  }
+
+  .modern-table td {
+    padding: 0.85rem 1rem;
+    color: var(--text-secondary);
+    vertical-align: middle;
+  }
+
+  .modern-table td strong {
+    color: var(--text-primary);
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: 0.32rem 0.75rem;
+    border-radius: 0.4rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .status-ok {
+    background: rgba(34, 197, 94, 0.18);
+    color: #22c55e;
+  }
+
+  .status-ko {
+    background: rgba(239, 68, 68, 0.18);
+    color: #ef4444;
+  }
+
+  .money-pill {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.18);
+    color: #22c55e;
+    border-radius: 0.6rem;
+    padding: 0.45rem 0.8rem;
+    font-weight: 800;
+    font-size: 1rem;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 0.45rem;
+    align-items: center;
+  }
+
+  .btn-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 0.5rem;
+    text-decoration: none;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    border: 1px solid var(--border);
+    background: var(--bg-tertiary);
+    color: var(--text-secondary);
+  }
+
+  .btn-action:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-action.edit {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .btn-action.edit:hover {
+    background: rgba(14, 165, 233, 0.15);
+  }
+
+  .btn-action.delete {
+    border-color: var(--error);
+    color: var(--error);
+  }
+
+  .btn-action.delete:hover {
+    background: rgba(239, 68, 68, 0.15);
+  }
+
+  .search-container {
+    margin-bottom: 1.2rem;
+  }
+</style>

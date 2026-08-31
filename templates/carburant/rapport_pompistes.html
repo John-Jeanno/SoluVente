@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Performance des pompistes</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #0b1220; color: #e5e7eb; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
+    .panel { background:#111827; border:1px solid #1f2937; border-radius:10px; padding:14px; margin-top:16px; }
+    .cards { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px; margin-top:16px; }
+    .card { background:#111827; border:1px solid #1f2937; border-radius:10px; padding:12px; }
+    .v { font-size:1.5rem; font-weight:800; }
+    .muted { color:#9ca3af; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; }
+    input, select, button { width:100%; padding:10px; border-radius:8px; border:1px solid #334155; margin-bottom:10px; }
+    input, select { background:#0f172a; color:#e5e7eb; }
+    button { background:#0ea5e9; color:#fff; font-weight:700; cursor:pointer; }
+    table { width:100%; border-collapse:collapse; margin-top:10px; }
+    th, td { border:1px solid #334155; padding:8px; }
+    th { background:#0f172a; }
+    a { color:#7dd3fc; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <div><a href="/carburant/">← Retour tableau de bord</a></div>
+        <h1>📈 Performance des pompistes</h1>
+        <div class="muted">Suivi des heures de service, des ventes journalières et des performances par période.</div>
+      </div>
+      <a href="/carburant/rapport-journalier/" target="_blank">Rapport journalier imprimable</a>
+    </div>
+
+    <div class="panel">
+      <form method="get" class="grid">
+        <div>
+          <label>Période du</label>
+          <input type="date" name="start_date" value="{{ period_start|date:'Y-m-d' }}">
+        </div>
+        <div>
+          <label>au</label>
+          <input type="date" name="end_date" value="{{ period_end|date:'Y-m-d' }}">
+        </div>
+        <div>
+          <label>Pompe</label>
+          <select name="pompe">
+            <option value="">Toutes</option>
+            {% for pompe in pompes %}
+            <option value="{{ pompe.id }}" {% if selected_pompe == pompe.id %}selected{% endif %}>{{ pompe.nom }} — {{ pompe.citerne.get_type_carburant_display }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>Pompiste</label>
+          <select name="pompiste">
+            <option value="">Tous</option>
+            {% for pompiste in pompistes %}
+            <option value="{{ pompiste.id }}" {% if selected_pompiste == pompiste.id %}selected{% endif %}>{{ pompiste.full_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>&nbsp;</label>
+          <button type="submit">Actualiser</button>
+        </div>
+      </form>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="muted">Ventes du jour</div><div class="v">{{ day_stats.nb_ventes }}</div></div>
+      <div class="card"><div class="muted">Litres du jour</div><div class="v">{{ day_stats.total_litres|floatformat:3 }} L</div></div>
+      <div class="card"><div class="muted">Montant du jour</div><div class="v">{{ day_stats.total_montant|floatformat:0 }} FCFA</div></div>
+      <div class="card"><div class="muted">Ventes période</div><div class="v">{{ period_stats.nb_ventes }}</div></div>
+      <div class="card"><div class="muted">Litres période</div><div class="v">{{ period_stats.total_litres|floatformat:3 }} L</div></div>
+      <div class="card"><div class="muted">Montant période</div><div class="v">{{ period_stats.total_montant|floatformat:0 }} FCFA</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>👨‍🔧 Synthèse par pompiste</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Pompiste</th>
+            <th>Pompes travaillées</th>
+            <th>Ventes période</th>
+            <th>Litres</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in pompiste_rows %}
+          <tr>
+            <td>{{ row.pompiste.full_name }}</td>
+            <td>{{ row.pompes }}</td>
+            <td>{{ row.nb_ventes }}</td>
+            <td>{{ row.total_litres|floatformat:3 }} L</td>
+            <td>{{ row.total_montant|floatformat:0 }} FCFA</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5">Aucune vente trouvée pour la période sélectionnée.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>🕒 Affectations et rendement</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Pompe</th>
+            <th>Pompiste</th>
+            <th>Démarrage</th>
+            <th>Fin</th>
+            <th>Durée</th>
+            <th>Ventes</th>
+            <th>Litres</th>
+            <th>Montant</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in affectation_rows %}
+          <tr>
+            <td>{{ row.affectation.pompe.nom }}</td>
+            <td>{{ row.affectation.pompiste.full_name }}</td>
+            <td>{{ row.affectation.start_time|date:'d/m/Y H:i' }}</td>
+            <td>{% if row.affectation.end_time %}{{ row.affectation.end_time|date:'d/m/Y H:i' }}{% else %}En cours{% endif %}</td>
+            <td>{{ row.affectation.duration_hours|floatformat:2 }} h</td>
+            <td>{{ row.summary.nb_ventes }}</td>
+            <td>{{ row.summary.total_litres|floatformat:3 }} L</td>
+            <td>{{ row.summary.total_montant|floatformat:0 }} FCFA</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8">Aucune affectation pour cette période.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

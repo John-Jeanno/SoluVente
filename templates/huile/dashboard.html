@@ -1,0 +1,146 @@
+{% extends "module_sidebar_base.html" %}
+
+{% block module_title %}Gestion des ventes d'huile{% endblock %}
+{% block module_sidebar_app_label %}huile{% endblock %}
+
+{% block module_extrahead %}
+<style>
+  .module-page-shell {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+  }
+
+  .module-page-shell .wrap { max-width: 1200px; margin: 0 auto; }
+  .module-page-shell .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .module-page-shell .btn { display: inline-block; padding: 10px 14px; border-radius: 8px; text-decoration: none; font-weight: 700; }
+  .module-page-shell .btn-blue { background: #0ea5e9; color: #fff; }
+  .module-page-shell .btn-green { background: #22c55e; color: #fff; }
+  .module-page-shell .btn-orange { background: #f59e0b; color: #111827; }
+  .module-page-shell .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+  .module-page-shell .card { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 12px; }
+  .module-page-shell .card .v { font-size: 1.5rem; font-weight: 800; }
+  .module-page-shell .muted { color: #9ca3af; }
+  .module-page-shell .panel { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; margin-top: 16px; }
+  .module-page-shell .alert { padding: 10px 12px; border-radius: 8px; margin-top: 12px; font-weight: 700; }
+  .module-page-shell .ok { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4); color: #86efac; }
+  .module-page-shell .ko { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); color: #fca5a5; }
+  .module-page-shell input,
+  .module-page-shell button,
+  .module-page-shell select { padding: 9px 10px; border-radius: 8px; border: 1px solid #334155; }
+  .module-page-shell input,
+  .module-page-shell select { background: #0f172a; color: #e5e7eb; }
+  .module-page-shell button { cursor: pointer; font-weight: 700; }
+  .module-page-shell .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+  .module-page-shell table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  .module-page-shell th,
+  .module-page-shell td { border: 1px solid #334155; padding: 8px; }
+  .module-page-shell th { background: #0f172a; }
+  .module-page-shell a { color: #7dd3fc; }
+</style>
+{% endblock %}
+
+{% block module_content %}
+  <div class="wrap">
+    <div class="top">
+      <h1>Gestion des ventes d'huile</h1>
+      <div>
+        <a class="btn btn-blue" href="/huile/pos/">Nouvelle vente</a>
+        <a class="btn btn-green" href="/huile/approvisionnements/">Approvisionnements</a>
+        <a class="btn btn-orange" href="/huile/rapport-journalier/" target="_blank">Rapport imprimable</a>
+      </div>
+    </div>
+
+    {% if message %}
+      <div class="alert {% if message_type == 'danger' %}ko{% else %}ok{% endif %}">{{ message }}</div>
+    {% endif %}
+
+    {% if setup_required %}
+      <div class="panel">
+        <h2>Initialiser le stock huile</h2>
+        <p class="muted">Créer deux produits d'huile avec leur stock initial.</p>
+        <form method="post" class="grid">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="setup_initiale">
+          <input name="product_1_nom" value="Quartz 5000" placeholder="Nom produit 1">
+          <input name="product_1_marque" value="TotalEnergies" placeholder="Marque 1">
+          <select name="product_1_type">
+            {% for value, label in type_huile_choices %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+          <input name="product_1_viscosite" value="20W50" placeholder="Viscosité 1">
+          <input name="product_1_contenance" value="5" type="number" min="0.1" step="0.01" placeholder="Contenance 1">
+          <input name="product_1_stock" value="15" type="number" min="0" step="1" placeholder="Stock 1">
+          <input name="product_1_alerte" value="5" type="number" min="0" step="1" placeholder="Alerte 1">
+          <input name="product_1_achat" value="14000" type="number" min="1" step="0.01" placeholder="Achat 1">
+          <input name="product_1_vente" value="18000" type="number" min="1" step="0.01" placeholder="Vente 1">
+          <input name="product_2_nom" value="Rimula" placeholder="Nom produit 2">
+          <input name="product_2_marque" value="Shell" placeholder="Marque 2">
+          <select name="product_2_type">
+            {% for value, label in type_huile_choices %}
+            <option value="{{ value }}">{{ label }}</option>
+            {% endfor %}
+          </select>
+          <input name="product_2_viscosite" value="15W40" placeholder="Viscosité 2">
+          <input name="product_2_contenance" value="1" type="number" min="0.1" step="0.01" placeholder="Contenance 2">
+          <input name="product_2_stock" value="24" type="number" min="0" step="1" placeholder="Stock 2">
+          <input name="product_2_alerte" value="8" type="number" min="0" step="1" placeholder="Alerte 2">
+          <input name="product_2_achat" value="3500" type="number" min="1" step="0.01" placeholder="Achat 2">
+          <input name="product_2_vente" value="5000" type="number" min="1" step="0.01" placeholder="Vente 2">
+          <button class="btn btn-blue" type="submit">Initialiser</button>
+        </form>
+      </div>
+    {% endif %}
+
+    <div class="cards">
+      <div class="card"><div class="muted">Ventes du jour</div><div class="v">{{ stats.nb_ventes_jour }}</div></div>
+      <div class="card"><div class="muted">Unités vendues</div><div class="v">{{ stats.unites_vendues_jour }}</div></div>
+      <div class="card"><div class="muted">Montant du jour</div><div class="v">{{ stats.montant_jour|floatformat:0 }} FCFA</div></div>
+      <div class="card"><div class="muted">Appro mois</div><div class="v">{{ stats.unites_appro_mois }}</div></div>
+    </div>
+
+    <div class="panel">
+      <h2>Produits disponibles</h2>
+      <table>
+        <thead><tr><th>Produit</th><th>Type</th><th>Viscosité</th><th>Contenance</th><th>Stock</th><th>Prix vente</th></tr></thead>
+        <tbody>
+          {% for produit in produits %}
+          <tr>
+            <td>{{ produit.marque }} {{ produit.nom }}</td>
+            <td>{{ produit.get_type_huile_display }}</td>
+            <td>{{ produit.viscosite|default:'-' }}</td>
+            <td>{{ produit.contenance_litres|floatformat:2 }} L</td>
+            <td>{{ produit.stock_unites }}</td>
+            <td>{{ produit.prix_vente_unitaire|floatformat:0 }} FCFA</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6">Aucun produit huile.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>Dernières ventes</h2>
+      <table>
+        <thead><tr><th>Date</th><th>Référence</th><th>Produit</th><th>Quantité</th><th>Montant</th></tr></thead>
+        <tbody>
+          {% for sale in recent_sales %}
+          <tr>
+            <td>{{ sale.date|date:"d/m/Y H:i" }}</td>
+            <td>{{ sale.reference }}</td>
+            <td>{{ sale.produit.marque }} {{ sale.produit.nom }}</td>
+            <td>{{ sale.quantite_unites }}</td>
+            <td>{{ sale.montant_total|floatformat:0 }} FCFA</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5">Aucune vente récente.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+{% endblock %}

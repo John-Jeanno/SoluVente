@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GRH | SoluVente</title>
+  <style>
+    :root {
+      --bg-top: #f6fbff;
+      --bg-bottom: #fff6ea;
+      --panel: rgba(255, 255, 255, 0.96);
+      --panel-soft: rgba(247, 251, 255, 0.95);
+      --line: #d8e4ec;
+      --text: #16324a;
+      --muted: #62748a;
+      --teal: #0f766e;
+      --blue: #2563eb;
+      --amber: #d97706;
+      --rose: #e11d48;
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.12), transparent 24%),
+        radial-gradient(circle at top right, rgba(217, 119, 6, 0.12), transparent 24%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      padding: 28px;
+    }
+
+    .page-shell {
+      width: min(1240px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+      padding: 32px;
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(255, 255, 255, 0.98) 48%, rgba(217, 119, 6, 0.08));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--teal);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 16px 0 10px;
+      font-size: clamp(2.2rem, 5vw, 3.4rem);
+      letter-spacing: -0.05em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 680px;
+      line-height: 1.65;
+      color: var(--muted);
+    }
+
+    .hero-side {
+      min-width: 280px;
+      padding: 22px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line);
+    }
+
+    .hero-side strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .hero-side div {
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .quick-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .quick-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      padding: 0 18px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 800;
+      box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
+    }
+
+    .quick-links a.primary {
+      background: linear-gradient(135deg, var(--teal), #14b8a6);
+      color: #fff;
+      border-color: rgba(15, 118, 110, 0.24);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .metric {
+      grid-column: span 3;
+      padding: 22px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #fff 0%, #f7fbff 100%);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--accent, var(--teal));
+    }
+
+    .metric:nth-child(1) { --accent: var(--teal); }
+    .metric:nth-child(2) { --accent: var(--blue); }
+    .metric:nth-child(3) { --accent: var(--amber); }
+    .metric:nth-child(4) { --accent: var(--rose); }
+
+    .metric-label {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    .metric-value {
+      margin-top: 14px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .panel {
+      grid-column: span 6;
+      padding: 24px;
+      border-radius: 24px;
+      background: var(--panel);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .panel.full {
+      grid-column: span 12;
+    }
+
+    .panel h2 {
+      margin: 0 0 14px;
+      font-size: 1.2rem;
+      letter-spacing: -0.03em;
+    }
+
+    .panel p.meta {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 13px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e3edf4;
+      vertical-align: top;
+    }
+
+    th {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .badge.active,
+    .badge.paid,
+    .badge.approved {
+      background: rgba(15, 118, 110, 0.12);
+      color: var(--teal);
+    }
+
+    .badge.pending,
+    .badge.validated {
+      background: rgba(217, 119, 6, 0.12);
+      color: var(--amber);
+    }
+
+    .badge.rejected,
+    .badge.cancelled,
+    .badge.terminated {
+      background: rgba(225, 29, 72, 0.12);
+      color: var(--rose);
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 8px 0 0;
+    }
+
+    @media (max-width: 980px) {
+      .metric,
+      .panel {
+        grid-column: span 6;
+      }
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 14px;
+      }
+
+      .hero,
+      .metric,
+      .panel {
+        padding: 18px;
+      }
+
+      .metric,
+      .panel,
+      .panel.full {
+        grid-column: span 12;
+      }
+
+      .quick-links a {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">SoluVente GRH</div>
+        <h1>Ressources humaines</h1>
+        <p>Suivi centralisé des employés, contrats, paies et congés. Cette première version couvre les éléments essentiels pour administrer la masse salariale et l’activité RH depuis une base propre.</p>
+      </div>
+
+      <aside class="hero-side">
+        <strong>Période de suivi</strong>
+        <div>Date du jour: {{ today|date:"d/m/Y" }}</div>
+        <div>Paie du mois: {{ net_payroll_total|floatformat:2 }} FCFA</div>
+        <div>Congés en attente: {{ pending_leave_count }}</div>
+        <div>Heures pointées ce mois: {{ attendance_hours_total|floatformat:2 }} h</div>
+      </aside>
+    </section>
+
+    <section class="quick-links">
+      <a class="primary" href="/admin/grh/employee/">Gérer les employés</a>
+      <a href="/admin/grh/contract/">Contrats</a>
+      <a href="/admin/grh/payrollentry/">Paies</a>
+      <a href="/admin/grh/attendancerecord/">Pointage</a>
+      <a href="/admin/grh/leaverequest/">Congés</a>
+      <a href="/admin/grh/department/">Départements</a>
+    </section>
+
+    <section class="grid">
+      <article class="metric">
+        <div class="metric-label">Employés</div>
+        <div class="metric-value">{{ employee_count }}</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Actifs</div>
+        <div class="metric-value">{{ active_employee_count }}</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Contrats actifs</div>
+        <div class="metric-value">{{ active_contract_count }}</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Congés à traiter</div>
+        <div class="metric-value">{{ pending_leave_count }}</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Présents aujourd'hui</div>
+        <div class="metric-value">{{ present_today_count }}</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Retards aujourd'hui</div>
+        <div class="metric-value">{{ late_today_count }}</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Absents aujourd'hui</div>
+        <div class="metric-value">{{ absent_today_count }}</div>
+      </article>
+
+      <article class="panel">
+        <h2>Masse salariale du mois</h2>
+        <p class="meta">Suivi synthétique des paies saisies sur la période en cours.</p>
+        <div style="display:grid; gap:10px;">
+          <div style="display:flex; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px dashed #dbe7ef;">
+            <span style="color:var(--muted);">Brut</span>
+            <strong>{{ gross_payroll_total|floatformat:2 }} FCFA</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span style="color:var(--muted);">Net</span>
+            <strong>{{ net_payroll_total|floatformat:2 }} FCFA</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Pointage du jour</h2>
+        <p class="meta">Vision rapide de la présence quotidienne et des retards du jour.</p>
+        <div style="display:grid; gap:10px;">
+          <div style="display:flex; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px dashed #dbe7ef;">
+            <span style="color:var(--muted);">Présents / assimilés</span>
+            <strong>{{ present_today_count }}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px; padding-bottom:10px; border-bottom:1px dashed #dbe7ef;">
+            <span style="color:var(--muted);">Retards</span>
+            <strong>{{ late_today_count }}</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span style="color:var(--muted);">Absences</span>
+            <strong>{{ absent_today_count }}</strong>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>Répartition par département</h2>
+        <p class="meta">Vue rapide des effectifs par équipe.</p>
+        {% if department_stats %}
+        <table>
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Département</th>
+              <th>Effectif</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for department in department_stats %}
+            <tr>
+              <td>{{ department.code }}</td>
+              <td>{{ department.name }}</td>
+              <td>{{ department.employee_total }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucun département enregistré.</div>
+        {% endif %}
+      </article>
+
+      <article class="panel full">
+        <h2>Contrats à renouveler bientôt</h2>
+        <p class="meta">Liste des contrats actifs arrivant prochainement à échéance.</p>
+        {% if contracts_ending_soon %}
+        <table>
+          <thead>
+            <tr>
+              <th>Employé</th>
+              <th>Type</th>
+              <th>Fin</th>
+              <th>Coût mensuel</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for contract in contracts_ending_soon %}
+            <tr>
+              <td>{{ contract.employee.full_name }}</td>
+              <td>{{ contract.contract_type.name }}</td>
+              <td>{{ contract.end_date|date:"d/m/Y" }}</td>
+              <td>{{ contract.total_monthly_compensation|floatformat:2 }} FCFA</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucun contrat actif n'arrive à échéance dans les 45 prochains jours.</div>
+        {% endif %}
+      </article>
+
+      <article class="panel full">
+        <h2>Paies récentes</h2>
+        <p class="meta">Dernières fiches de paie du mois en cours.</p>
+        {% if recent_payrolls %}
+        <table>
+          <thead>
+            <tr>
+              <th>Employé</th>
+              <th>Période</th>
+              <th>Brut</th>
+              <th>Net</th>
+              <th>Statut</th>
+              <th>Bulletin</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for payroll in recent_payrolls %}
+            <tr>
+              <td>{{ payroll.employee.full_name }}</td>
+              <td>{{ payroll.period_label }}</td>
+              <td>{{ payroll.gross_salary|floatformat:2 }} FCFA</td>
+              <td>{{ payroll.net_salary|floatformat:2 }} FCFA</td>
+              <td><span class="badge {{ payroll.payment_status }}">{{ payroll.get_payment_status_display }}</span></td>
+              <td><a href="{% url 'grh:payroll_pdf' payroll.pk %}" target="_blank">PDF</a></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucune paie enregistrée pour la période en cours.</div>
+        {% endif %}
+      </article>
+
+      <article class="panel full">
+        <h2>Pointages récents</h2>
+        <p class="meta">Tableau du jour pour le suivi des présences, heures travaillées et retards.</p>
+        {% if recent_attendances %}
+        <table>
+          <thead>
+            <tr>
+              <th>Employé</th>
+              <th>Statut</th>
+              <th>Entrée</th>
+              <th>Sortie</th>
+              <th>Heures</th>
+              <th>Retard</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for attendance in recent_attendances %}
+            <tr>
+              <td>{{ attendance.employee.full_name }}</td>
+              <td><span class="badge {{ attendance.status }}">{{ attendance.get_status_display }}</span></td>
+              <td>{{ attendance.check_in_time|default:'-' }}</td>
+              <td>{{ attendance.check_out_time|default:'-' }}</td>
+              <td>{{ attendance.worked_hours|floatformat:2 }} h</td>
+              <td>{{ attendance.late_minutes }} min</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucun pointage enregistré pour aujourd'hui.</div>
+        {% endif %}
+      </article>
+
+      <article class="panel full">
+        <h2>Demandes de congé en attente</h2>
+        <p class="meta">Vue prioritaire des demandes à valider.</p>
+        {% if pending_leaves %}
+        <table>
+          <thead>
+            <tr>
+              <th>Employé</th>
+              <th>Type</th>
+              <th>Début</th>
+              <th>Fin</th>
+              <th>Jours</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for leave in pending_leaves %}
+            <tr>
+              <td>{{ leave.employee.full_name }}</td>
+              <td>{{ leave.leave_type.name }}</td>
+              <td>{{ leave.start_date|date:"d/m/Y" }}</td>
+              <td>{{ leave.end_date|date:"d/m/Y" }}</td>
+              <td>{{ leave.days_count }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucune demande de congé en attente.</div>
+        {% endif %}
+      </article>
+    </section>
+  </main>
+</body>
+</html>

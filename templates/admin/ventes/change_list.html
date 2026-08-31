@@ -1,0 +1,65 @@
+{% extends "admin/change_list.html" %}
+{% load i18n %}
+
+{% block content_title %}
+<h1>Gestion des ventes</h1>
+{% endblock %}
+
+{% block custom_filter_toolbar %}
+{% include "admin/ventes/_date_filters.html" %}
+{% endblock %}
+
+{% block search_placeholder %}Rechercher client, vendeur, numéro...{% endblock %}
+
+{% block search_reset_action %}{% endblock %}
+
+{% block result_list %}
+{% if total_sales or total_today or total_week or total_month %}
+<div class="ventes-metrics-grid">
+  <div class="ventes-metric-card">
+    <span class="ventes-metric-label">Total filtre</span>
+    <strong>{{ total_sales|floatformat:0 }} FCFA</strong>
+  </div>
+  <div class="ventes-metric-card">
+    <span class="ventes-metric-label">Aujourd'hui</span>
+    <strong>{{ total_today|floatformat:0 }} FCFA</strong>
+  </div>
+  <div class="ventes-metric-card">
+    <span class="ventes-metric-label">Semaine</span>
+    <strong>{{ total_week|floatformat:0 }} FCFA</strong>
+  </div>
+  <div class="ventes-metric-card">
+    <span class="ventes-metric-label">Mois</span>
+    <strong>{{ total_month|floatformat:0 }} FCFA</strong>
+  </div>
+</div>
+<style>
+  .ventes-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.85rem;
+    margin: 0 0 1rem;
+  }
+  .ventes-metric-card {
+    padding: 1rem;
+    border-radius: 0.85rem;
+    border: 1px solid var(--border);
+    background: var(--bg-secondary);
+  }
+  .ventes-metric-card strong {
+    display: block;
+    margin-top: 0.35rem;
+    color: var(--primary);
+    font-size: 1.1rem;
+  }
+  .ventes-metric-label {
+    color: var(--text-secondary, #94a3b8);
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+</style>
+{% endif %}
+{{ block.super }}
+{% endblock %}

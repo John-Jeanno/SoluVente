@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Station Carburant - Tableau de bord</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #0b1220; color: #e5e7eb; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 20px; }
+    .top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; padding: 10px 14px; border-radius: 8px; text-decoration: none; font-weight: 700; }
+    .btn-blue { background: #0ea5e9; color: #fff; }
+    .btn-green { background: #22c55e; color: #fff; }
+    .btn-orange { background: #f59e0b; color: #111827; }
+    .btn-slate { background: #475569; color: #fff; }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-top: 16px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 12px; }
+    .card .v { font-size: 1.5rem; font-weight: 800; }
+    .muted { color: #9ca3af; }
+    .panel { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; margin-top: 16px; }
+    .alert { padding: 10px 12px; border-radius: 8px; margin-top: 12px; font-weight: 700; }
+    .ok { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4); color: #86efac; }
+    .ko { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); color: #fca5a5; }
+    input, button { padding: 9px 10px; border-radius: 8px; border: 1px solid #334155; }
+    input, select, textarea { background: #0f172a; color: #e5e7eb; }
+    button { cursor: pointer; font-weight: 700; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1.2fr .8fr; gap: 16px; align-items: start; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+    th, td { border: 1px solid #334155; padding: 8px; }
+    th { background: #0f172a; }
+    a { color: #7dd3fc; }
+    .badge { display:inline-flex; align-items:center; padding:4px 10px; border-radius:999px; font-weight:700; font-size:.82rem; }
+    .badge-ok { background: rgba(34,197,94,.15); color:#86efac; }
+    .badge-ko { background: rgba(239,68,68,.15); color:#fca5a5; }
+    .small { font-size: .9rem; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>⛽ Station Carburant</h1>
+      <div>
+        <a class="btn btn-blue" href="/carburant/pos/">Nouvelle vente</a>
+        <a class="btn btn-green" href="/carburant/approvisionnements/">Approvisionnements</a>
+        <a class="btn btn-orange" href="/carburant/rapport-journalier/" target="_blank">Rapport imprimable</a>
+        <a class="btn btn-slate" href="/carburant/rapport-pompistes/">Performance pompistes</a>
+      </div>
+    </div>
+
+    {% if message %}
+      <div class="alert {% if message_type == 'danger' %}ko{% else %}ok{% endif %}">{{ message }}</div>
+    {% endif %}
+
+    {% if setup_required %}
+      <div class="panel">
+        <h2>⚙️ Initialiser la station</h2>
+        <p class="muted">Créer une configuration de base (citernes + pompes).</p>
+        <form method="post" class="grid">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="setup_initiale">
+          <input name="super_name" value="Citerne Super" placeholder="Nom citerne Super">
+          <input name="super_capacity" value="10000" type="number" min="1" step="0.01" placeholder="Capacité Super">
+          <input name="super_stock" value="3000" type="number" min="0" step="0.01" placeholder="Stock Super">
+          <input name="super_pump" value="Pompe Super" placeholder="Pompe Super">
+          <input name="diesel_name" value="Citerne Diesel" placeholder="Nom citerne Diesel">
+          <input name="diesel_capacity" value="12000" type="number" min="1" step="0.01" placeholder="Capacité Diesel">
+          <input name="diesel_stock" value="4000" type="number" min="0" step="0.01" placeholder="Stock Diesel">
+          <input name="diesel_pump" value="Pompe Diesel" placeholder="Pompe Diesel">
+          <button class="btn btn-blue" type="submit">Initialiser</button>
+        </form>
+      </div>
+    {% endif %}
+
+    <div class="cards">
+      <div class="card"><div class="muted">Ventes du jour</div><div class="v">{{ stats.nb_ventes_jour }}</div></div>
+      <div class="card"><div class="muted">Litres vendus</div><div class="v">{{ stats.litres_vendus_jour|floatformat:2 }} L</div></div>
+      <div class="card"><div class="muted">Montant du jour</div><div class="v">{{ stats.montant_jour|floatformat:0 }} FCFA</div></div>
+      <div class="card"><div class="muted">Appro mois</div><div class="v">{{ stats.litres_appro_mois|floatformat:0 }} L</div></div>
+      <div class="card"><div class="muted">Pompes affectées</div><div class="v">{{ stats.pompes_affectees }}</div></div>
+      <div class="card"><div class="muted">Pompes sans pompiste</div><div class="v">{{ stats.pompes_sans_pompiste }}</div></div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h2>👷 Affecter une pompe</h2>
+        <p class="muted">Assignez une pompe à un pompiste avec heure de démarrage, puis clôturez le service à la fin du quart.</p>
+        <form method="post" class="grid">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="assigner_pompiste">
+          <select name="pompe_id" required>
+            <option value="">Pompe à affecter</option>
+            {% for pompe in pompes %}
+            <option value="{{ pompe.id }}">{{ pompe.nom }} — {{ pompe.citerne.get_type_carburant_display }}{% if pompe.active_assignment %} (actuellement {{ pompe.active_assignment.pompiste.full_name }}){% endif %}</option>
+            {% endfor %}
+          </select>
+          <select name="pompiste_id" required>
+            <option value="">Pompiste</option>
+            {% for pompiste in pompistes %}
+            <option value="{{ pompiste.id }}">{{ pompiste.full_name }} — {{ pompiste.username }}</option>
+            {% endfor %}
+          </select>
+          <input type="datetime-local" name="start_time" value="{{ current_datetime|date:'Y-m-d\\TH:i' }}">
+          <input type="text" name="assignment_notes" placeholder="Notes d'affectation (optionnel)">
+          <button class="btn btn-blue" type="submit">Démarrer le service</button>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h2>⛽ État des pompes</h2>
+        <table>
+          <thead><tr><th>Pompe</th><th>Pompiste</th><th>État</th></tr></thead>
+          <tbody>
+            {% for pompe in pompes %}
+            <tr>
+              <td>{{ pompe.nom }}</td>
+              <td>{% if pompe.active_assignment %}{{ pompe.active_assignment.pompiste.full_name }}{% else %}-{% endif %}</td>
+              <td>
+                {% if pompe.active_assignment %}
+                <span class="badge badge-ok">En service</span>
+                {% else %}
+                <span class="badge badge-ko">Non affectée</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="3">Aucune pompe active.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>🕒 Services en cours</h2>
+      <table>
+        <thead><tr><th>Pompe</th><th>Pompiste</th><th>Démarrage</th><th>Ventes du service</th><th>Montant</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for row in affectations_actives_rows %}
+          <tr>
+            <td>{{ row.affectation.pompe.nom }}</td>
+            <td>{{ row.affectation.pompiste.full_name }}</td>
+            <td>{{ row.affectation.start_time|date:'d/m/Y H:i' }}</td>
+            <td>{{ row.summary.nb_ventes }}</td>
+            <td>{{ row.summary.total_montant|floatformat:0 }} FCFA</td>
+            <td>
+              <form method="post" class="small">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="cloturer_affectation">
+                <input type="hidden" name="affectation_id" value="{{ row.affectation.id }}">
+                <input type="datetime-local" name="end_time" value="{{ current_datetime|date:'Y-m-d\\TH:i' }}">
+                <button class="btn btn-orange" type="submit">Clôturer</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6">Aucun service de pompe actif.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>🛢️ Citernes</h2>
+      <table>
+        <thead><tr><th>Nom</th><th>Type</th><th>Stock</th><th>Capacité</th><th>Seuil</th></tr></thead>
+        <tbody>
+          {% for c in citernes %}
+          <tr>
+            <td>{{ c.nom }}</td>
+            <td>{{ c.get_type_carburant_display }}</td>
+            <td>{{ c.stock_actuel_litres|floatformat:2 }} L</td>
+            <td>{{ c.capacite_litres|floatformat:2 }} L</td>
+            <td>{{ c.seuil_alerte_litres|floatformat:2 }} L</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5">Aucune citerne.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>🧾 Dernières ventes carburant</h2>
+      <table>
+        <thead><tr><th>Heure</th><th>Pompe</th><th>Pompiste</th><th>Litres</th><th>Montant</th></tr></thead>
+        <tbody>
+          {% for vente in dernières_ventes %}
+          <tr>
+            <td>{{ vente.date|date:'d/m H:i' }}</td>
+            <td>{{ vente.pompe.nom }}</td>
+            <td>{% if vente.affectation %}{{ vente.affectation.pompiste.full_name }}{% elif vente.vendeur %}{{ vente.vendeur.full_name }}{% else %}-{% endif %}</td>
+            <td>{{ vente.litres_vendus|floatformat:3 }} L</td>
+            <td>{{ vente.montant_total|floatformat:0 }} FCFA</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5">Aucune vente enregistrée.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>📚 Historique des affectations</h2>
+      <table>
+        <thead><tr><th>Pompe</th><th>Pompiste</th><th>Démarrage</th><th>Fin</th><th>Durée</th></tr></thead>
+        <tbody>
+          {% for affectation in affectations_recentes %}
+          <tr>
+            <td>{{ affectation.pompe.nom }}</td>
+            <td>{{ affectation.pompiste.full_name }}</td>
+            <td>{{ affectation.start_time|date:'d/m/Y H:i' }}</td>
+            <td>{% if affectation.end_time %}{{ affectation.end_time|date:'d/m/Y H:i' }}{% else %}<span class="badge badge-ok">En cours</span>{% endif %}</td>
+            <td>{{ affectation.duration_hours|floatformat:2 }} h</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5">Aucune affectation enregistrée.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</body>
+</html>

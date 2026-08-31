@@ -1,0 +1,820 @@
+{% load i18n static admin_sidebar %}
+<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+{% get_current_language_bidi as LANGUAGE_BIDI %}
+<html lang="{{ LANGUAGE_CODE|default:"en-us" }}" dir="{{ LANGUAGE_BIDI|yesno:'rtl,ltr,auto' }}">
+<head>
+<title>{% block title %}{% endblock %} - SoluVente Admin</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="NONE,NOARCHIVE">
+
+<style>
+  :root {
+    --primary: #0ea5e9;
+    --primary-dark: #0284c7;
+    --primary-light: #93c5fd;
+    --secondary: #22c55e;
+    --accent: #f97316;
+    --success: #22c55e;
+    --warning: #f59e0b;
+    --error: #ef4444;
+
+    --bg-primary: #0b1220;
+    --bg-secondary: #0f172a;
+    --bg-tertiary: #111b2d;
+    --bg-card: rgba(15, 23, 42, 0.85);
+    --bg-hover: rgba(14, 165, 233, 0.12);
+
+    --text-primary: #f1f5f9;
+    --text-secondary: rgba(241, 245, 249, 0.78);
+    --text-muted: rgba(241, 245, 249, 0.6);
+    --text-accent: #0ea5e9;
+
+    --border: rgba(255, 255, 255, 0.12);
+    --border-hover: rgba(14, 165, 233, 0.3);
+
+    --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+    --shadow-lg: 0 20px 40px -10px rgba(0, 0, 0, 0.55);
+
+    --radius: 12px;
+    --radius-sm: 8px;
+    --radius-lg: 16px;
+
+    --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    line-height: 1.6;
+  }
+
+  .admin-header {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    padding: 1rem 2rem;
+    box-shadow: var(--shadow);
+  }
+
+  .admin-header h1 {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 280px;
+    height: 100vh;
+    background: var(--bg-secondary);
+    border-right: 1px solid var(--border);
+    padding: 1rem;
+    overflow-y: auto;
+  }
+
+  .sidebar .brand {
+    padding: 1rem 0 2rem 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+
+  .sidebar .brand h2 {
+    color: var(--primary);
+    font-size: 1.25rem;
+    font-weight: 700;
+  }
+
+  .sidebar nav ul {
+    list-style: none;
+  }
+
+  .sidebar-section-title {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 1rem 0 0.5rem;
+    padding: 0 0.3rem;
+  }
+
+  .sidebar nav li {
+    margin-bottom: 0.5rem;
+  }
+
+  .sidebar nav a {
+    display: block;
+    padding: 0.75rem 1rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    border-radius: var(--radius);
+    transition: var(--transition);
+  }
+
+  .sidebar nav a:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+  }
+
+  .sidebar-nav-app {
+    margin-bottom: 0.75rem;
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .sidebar-nav-app.active {
+    border-color: var(--primary);
+    background: rgba(14, 165, 233, 0.08);
+  }
+
+  .sidebar-nav-app > .app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.9rem;
+    cursor: pointer;
+    color: var(--text-secondary);
+  }
+
+  .sidebar-nav-app > .app-header:hover {
+    background: rgba(14, 165, 233, 0.10);
+    color: var(--text-primary);
+  }
+
+  .sidebar-nav-app .model-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease, padding 0.2s ease;
+  }
+
+  .sidebar-nav-app.open .model-list {
+    max-height: 28rem;
+    padding: 0.35rem 0 0.75rem 1rem;
+  }
+
+  .sidebar-nav-app .model-item a {
+    display: block;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    padding: 0.38rem 0;
+    text-decoration: none;
+  }
+
+  .sidebar-nav-app .model-item a:hover {
+    color: var(--text-primary);
+    background: rgba(14, 165, 233, 0.10);
+    border-radius: var(--radius-sm);
+    padding-left: 0.6rem;
+  }
+
+  .sidebar-nav-app .model-item a.nav-active {
+    color: var(--primary);
+    font-weight: 600;
+    background: rgba(14, 165, 233, 0.18);
+    border-radius: var(--radius-sm);
+    padding-left: 0.6rem;
+    border-left: 3px solid var(--primary);
+  }
+
+  .sidebar-nav-app.active-app > .app-header {
+    color: var(--primary);
+    background: rgba(14, 165, 233, 0.10);
+  }
+
+  .sidebar-nav-app.active-app {
+    border-color: rgba(14, 165, 233, 0.4);
+    background: rgba(14, 165, 233, 0.05);
+  }
+
+  .sidebar-nav-app .toggle-btn {
+    border: none;
+    background: transparent;
+    color: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+    padding: 0.1rem 0.35rem;
+  }
+
+  .sidebar-nav-app .toggle-btn:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+
+  .main-content {
+    margin-left: 280px;
+    min-height: 100vh;
+    padding: 2rem;
+  }
+
+  .content-header {
+    margin-bottom: 2rem;
+  }
+
+  .content-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+  }
+
+  .content-subtitle {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: var(--radius);
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: var(--transition);
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: white;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+  }
+
+  .btn-secondary:hover {
+    background: var(--bg-card);
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .card-title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+  }
+
+  .stat-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 1.5rem;
+    box-shadow: var(--shadow);
+    transition: var(--transition);
+  }
+
+  .stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .stat-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+  }
+
+  .stat-icon.success { color: var(--success); }
+  .stat-icon.primary { color: var(--primary); }
+  .stat-icon.warning { color: var(--warning); }
+  .stat-icon.error { color: var(--error); }
+
+  .stat-content h3 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+  }
+
+  .stat-content p {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+
+  @media (max-width: 768px) {
+    .sidebar {
+      transform: translateX(-100%);
+    }
+
+    .main-content {
+      margin-left: 0;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Global admin change_form / form styling */
+  .module {
+    background: rgba(15, 23, 42, 0.95);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.2rem;
+    margin-bottom: 1.2rem;
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+    display: table;
+    width: 100%;
+    border-collapse: collapse;
+    position: relative;
+    overflow: hidden;
+    animation: float 6s ease-in-out infinite;
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+  }
+
+  .module::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 10% 20%, rgba(14, 165, 233, 0.25), transparent 40%),
+                radial-gradient(circle at 85% 80%, rgba(34, 197, 94, 0.18), transparent 35%);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .module:hover::before {
+    opacity: 1;
+  }
+
+  .module h2 {
+    font-size: 1.1rem;
+    color: var(--primary);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+
+  .module h2:hover {
+    color: var(--secondary);
+    transform: translateX(2px);
+  }
+
+
+  .form-row {
+    display: table-row;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+    margin: 0;
+    padding: 0;
+  }
+
+  .form-row:last-child {
+    border-bottom: none;
+  }
+
+  .form-row .flex-container {
+    display: table-cell;
+    vertical-align: middle;
+    padding: 0.9rem 0.75rem;
+  }
+
+  .form-row .fieldBox {
+    width: auto;
+  }
+
+  /* Label styling for table layout */
+  .form-row label {
+    display: table-cell;
+    width: 240px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+    text-align: right;
+    padding-right: 1rem;
+    vertical-align: middle;
+  }
+
+
+  .form-row input, .form-row select, .form-row textarea {
+    padding: 0.76rem 0.85rem;
+    border-radius: 0.65rem;
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    background: rgba(15, 23, 42, 0.94);
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
+  }
+
+  .form-row input:hover, .form-row select:hover, .form-row textarea:hover {
+    transform: translateY(-1px);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.08);
+  }
+
+  .form-row .helptext {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    margin-top: 0.15rem;
+  }
+
+  .form-row input:focus, .form-row select:focus, .form-row textarea:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.35);
+    outline: none;
+  }
+
+  .form-row input:focus-visible, .form-row select:focus-visible, .form-row textarea:focus-visible {
+    outline: 2px dashed rgba(14, 165, 233, 0.7);
+    outline-offset: 2px;
+  }
+
+  .submit-row {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: flex-start;
+  }
+
+  .submit-row .default, .submit-row input[type="submit"] {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.35);
+  }
+
+  .submit-row .default:hover, .submit-row input[type="submit"]:hover {
+    background: linear-gradient(135deg, #0284c7, #0ea5e9);
+    transform: translateY(-1px);
+  }
+
+  .submit-row .default:active, .submit-row input[type="submit"]:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  }
+
+  .notification {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(14, 165, 233, 0.95);
+    color: #fff;
+    border-radius: 0.75rem;
+    padding: 0.75rem 1rem;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+    z-index: 9999;
+    opacity: 0;
+    animation: popin 0.5s ease forwards;
+  }
+
+  @keyframes popin {
+    from { opacity: 0; transform: translateY(-10px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+</style>
+
+{% block extrahead %}{% endblock %}
+</head>
+<body>
+  <div class="sidebar">
+    <div class="brand">
+      <h2>🛒 SoluVente</h2>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="{% url 'admin:index' %}">📊 Tableau de bord</a></li>
+
+        {% admin_app_list as admin_apps %}
+        {% if admin_apps %}
+          <li class="sidebar-section-title">Station Carburant</li>
+          {% for app in admin_apps %}
+            {% if app.app_label == 'carburant' or app.app_label == 'gaz' or app.app_label == 'huile' %}
+              <li class="sidebar-nav-app" data-app-label="{{ app.app_label }}">
+                <div class="app-header" role="button" aria-expanded="false" tabindex="0">
+                  <span>
+                    {% if app.app_label == 'ventes' %}🛒
+                    {% elif app.app_label == 'inventaire' %}📦
+                    {% elif app.app_label == 'laverie' %}🚘
+                    {% elif app.app_label == 'entretien' %}🔧
+                    {% elif app.app_label == 'gaz' %}🔥
+                    {% elif app.app_label == 'huile' %}🛢️
+                    {% elif app.app_label == 'clients' %}👥
+                    {% elif app.app_label == 'comptabilite' %}💼
+                    {% elif app.app_label == 'tresorerie' %}💰
+                    {% elif app.app_label == 'codes' %}🏷️
+                    {% elif app.app_label == 'vendeurs' %}👤
+                    {% elif app.app_label == 'achats' %}📥
+                    {% elif app.app_label == 'carburant' %}⛽
+                    {% elif app.app_label == 'exports' %}📤
+                    {% elif app.app_label == 'webapi' %}🔌
+                    {% else %}📁
+                    {% endif %}
+                    <strong>{{ app.name }}</strong>
+                  </span>
+                  <button class="toggle-btn" type="button" aria-label="Afficher/masquer modèles">▾</button>
+                </div>
+                {% if app.models %}
+                  <ul class="model-list" aria-hidden="true">
+                    {% for model in app.models %}
+                      <li class="model-item">
+                        <a href="{% if model.admin_url %}{{ model.admin_url }}{% else %}{{ app.app_url }}{% endif %}">
+                          {{ model.name }}
+                        </a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </li>
+            {% endif %}
+          {% endfor %}
+
+          <li class="sidebar-section-title">Entretien Véhicule</li>
+          {% for app in admin_apps %}
+            {% if app.app_label == 'entretien' %}
+              <li class="sidebar-nav-app" data-app-label="{{ app.app_label }}">
+                <div class="app-header" role="button" aria-expanded="false" tabindex="0">
+                  <span>
+                    {% if app.app_label == 'ventes' %}🛒
+                    {% elif app.app_label == 'inventaire' %}📦
+                    {% elif app.app_label == 'laverie' %}🚘
+                    {% elif app.app_label == 'entretien' %}🔧
+                    {% elif app.app_label == 'gaz' %}🔥
+                    {% elif app.app_label == 'huile' %}🛢️
+                    {% elif app.app_label == 'clients' %}👥
+                    {% elif app.app_label == 'comptabilite' %}💼
+                    {% elif app.app_label == 'tresorerie' %}💰
+                    {% elif app.app_label == 'codes' %}🏷️
+                    {% elif app.app_label == 'vendeurs' %}👤
+                    {% elif app.app_label == 'achats' %}📥
+                    {% elif app.app_label == 'carburant' %}⛽
+                    {% elif app.app_label == 'exports' %}📤
+                    {% elif app.app_label == 'webapi' %}🔌
+                    {% else %}📁
+                    {% endif %}
+                    <strong>{{ app.name }}</strong>
+                  </span>
+                  <button class="toggle-btn" type="button" aria-label="Afficher/masquer modèles">▾</button>
+                </div>
+                {% if app.models %}
+                  <ul class="model-list" aria-hidden="true">
+                    {% for model in app.models %}
+                      <li class="model-item">
+                        <a href="{% if model.admin_url %}{{ model.admin_url }}{% else %}{{ app.app_url }}{% endif %}">
+                          {{ model.name }}
+                        </a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </li>
+            {% endif %}
+          {% endfor %}
+
+          <li class="sidebar-section-title">Laverie Auto</li>
+          {% for app in admin_apps %}
+            {% if app.app_label == 'laverie' %}
+              <li class="sidebar-nav-app" data-app-label="{{ app.app_label }}">
+                <div class="app-header" role="button" aria-expanded="false" tabindex="0">
+                  <span>
+                    {% if app.app_label == 'ventes' %}🛒
+                    {% elif app.app_label == 'inventaire' %}📦
+                    {% elif app.app_label == 'laverie' %}🚘
+                    {% elif app.app_label == 'entretien' %}🔧
+                    {% elif app.app_label == 'gaz' %}🔥
+                    {% elif app.app_label == 'huile' %}🛢️
+                    {% elif app.app_label == 'clients' %}👥
+                    {% elif app.app_label == 'comptabilite' %}💼
+                    {% elif app.app_label == 'tresorerie' %}💰
+                    {% elif app.app_label == 'codes' %}🏷️
+                    {% elif app.app_label == 'vendeurs' %}👤
+                    {% elif app.app_label == 'achats' %}📥
+                    {% elif app.app_label == 'carburant' %}⛽
+                    {% elif app.app_label == 'exports' %}📤
+                    {% elif app.app_label == 'webapi' %}🔌
+                    {% else %}📁
+                    {% endif %}
+                    <strong>{{ app.name }}</strong>
+                  </span>
+                  <button class="toggle-btn" type="button" aria-label="Afficher/masquer modèles">▾</button>
+                </div>
+                {% if app.models %}
+                  <ul class="model-list" aria-hidden="true">
+                    {% for model in app.models %}
+                      <li class="model-item">
+                        <a href="{% if model.admin_url %}{{ model.admin_url }}{% else %}{{ app.app_url }}{% endif %}">
+                          {{ model.name }}
+                        </a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </li>
+            {% endif %}
+          {% endfor %}
+
+          <li class="sidebar-section-title">Autres applications</li>
+          {% for app in admin_apps %}
+            {% if app.app_label != 'auth' and app.app_label != 'carburant' and app.app_label != 'laverie' and app.app_label != 'entretien' and app.app_label != 'gaz' and app.app_label != 'huile' %}
+              <li class="sidebar-nav-app" data-app-label="{{ app.app_label }}">
+                <div class="app-header" role="button" aria-expanded="false" tabindex="0">
+                  <span>
+                    {% if app.app_label == 'ventes' %}🛒
+                    {% elif app.app_label == 'inventaire' %}📦
+                    {% elif app.app_label == 'laverie' %}🚘
+                    {% elif app.app_label == 'entretien' %}🔧
+                    {% elif app.app_label == 'gaz' %}🔥
+                    {% elif app.app_label == 'huile' %}🛢️
+                    {% elif app.app_label == 'clients' %}👥
+                    {% elif app.app_label == 'comptabilite' %}💼
+                    {% elif app.app_label == 'tresorerie' %}💰
+                    {% elif app.app_label == 'codes' %}🏷️
+                    {% elif app.app_label == 'vendeurs' %}👤
+                    {% elif app.app_label == 'achats' %}📥
+                    {% elif app.app_label == 'carburant' %}⛽
+                    {% elif app.app_label == 'exports' %}📤
+                    {% elif app.app_label == 'webapi' %}🔌
+                    {% else %}📁
+                    {% endif %}
+                    <strong>{{ app.name }}</strong>
+                  </span>
+                  <button class="toggle-btn" type="button" aria-label="Afficher/masquer modèles">▾</button>
+                </div>
+                {% if app.models %}
+                  <ul class="model-list" aria-hidden="true">
+                    {% for model in app.models %}
+                      <li class="model-item">
+                        <a href="{% if model.admin_url %}{{ model.admin_url }}{% else %}{{ app.app_url }}{% endif %}">
+                          {{ model.name }}
+                        </a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </li>
+            {% endif %}
+          {% endfor %}
+
+          <li class="sidebar-section-title">Administration</li>
+          {% for app in admin_apps %}
+            {% if app.app_label == 'auth' %}
+              <li class="sidebar-nav-app" data-app-label="{{ app.app_label }}">
+                <div class="app-header" role="button" aria-expanded="false" tabindex="0">
+                  <span>
+                    🔐 <strong>{{ app.name }}</strong>
+                  </span>
+                  <button class="toggle-btn" type="button" aria-label="Afficher/masquer modèles">▾</button>
+                </div>
+                {% if app.models %}
+                  <ul class="model-list" aria-hidden="true">
+                    {% for model in app.models %}
+                      <li class="model-item">
+                        <a href="{% if model.admin_url %}{{ model.admin_url }}{% else %}{{ app.app_url }}{% endif %}">
+                          {{ model.name }}
+                        </a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </li>
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <li><a href="{% url 'admin:index' %}">🔄 Aucune app chargée</a></li>
+        {% endif %}
+
+        <li style="margin-top: 1rem; border-top: 1px solid rgba(255, 255, 255, 0.12); padding-top: 1rem;">
+          <form method="post" action="{% url 'admin:logout' %}" style="margin: 0;">
+            {% csrf_token %}
+            <button type="submit" style="
+              background: none;
+              border: none;
+              color: var(--text-secondary);
+              cursor: pointer;
+              font-size: 1rem;
+              padding: 0.5rem 0;
+              width: 100%;
+              text-align: left;
+              transition: color 0.2s;
+            " onmouseover="this.style.color='var(--primary)'" onmouseout="this.style.color='var(--text-secondary)'">
+              🚪 Déconnexion
+            </button>
+          </form>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <div class="main-content">
+    {% block content %}{% endblock %}
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const currentPath = window.location.pathname;
+      const appCards = document.querySelectorAll('.sidebar-nav-app');
+
+      appCards.forEach(card => {
+        const header = card.querySelector('.app-header');
+        const toggleBtn = card.querySelector('.toggle-btn');
+        const modelList = card.querySelector('.model-list');
+        const appLabel = card.getAttribute('data-app-label');
+        const storageKey = `admin-sidebar-app-${appLabel}`;
+
+        const setOpen = (open, save = true) => {
+          if (!modelList) return;
+          card.classList.toggle('open', open);
+          header.setAttribute('aria-expanded', open ? 'true' : 'false');
+          modelList.setAttribute('aria-hidden', open ? 'false' : 'true');
+          toggleBtn.textContent = open ? '▴' : '▾';
+          if (save) localStorage.setItem(storageKey, open ? 'true' : 'false');
+        };
+
+        const toggleOpen = () => setOpen(!card.classList.contains('open'));
+
+        // Détecter le modèle actif selon l'URL courante
+        let hasActiveModel = false;
+        const modelLinks = card.querySelectorAll('.model-item a');
+        modelLinks.forEach(link => {
+          const href = link.getAttribute('href');
+          // Le href se termine par '/' — on vérifie que le chemin courant commence par ce préfixe
+          if (href && currentPath.startsWith(href)) {
+            link.classList.add('nav-active');
+            hasActiveModel = true;
+          }
+        });
+
+        if (hasActiveModel) {
+          // Ouvrir et marquer l'app active sans écraser le localStorage
+          setOpen(true, false);
+          card.classList.add('active-app');
+        } else {
+          // Restaurer l'état sauvegardé depuis localStorage
+          const savedState = localStorage.getItem(storageKey);
+          if (savedState === 'true') {
+            setOpen(true, false);
+          }
+        }
+
+        if (header) {
+          header.addEventListener('click', toggleOpen);
+          header.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              toggleOpen();
+            }
+          });
+        }
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleOpen();
+          });
+        }
+      });
+    });
+  </script>
+
+  {% block footer %}{% endblock %}
+</body>
+</html>

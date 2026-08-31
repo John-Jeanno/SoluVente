@@ -1,0 +1,13 @@
+App,Model,Template Path,Parent Template,Custom result_list,Key Features
+Achats,Supplier/PO/Reception,admin/achats/change_list.html,admin/change_list.html,Yes,"Multi-type detection, email links, payment terms badges"
+Clients,Customer,admin/clients/change_list.html,admin/change_list.html,Yes,"Contact info, email links, points, tier display"
+Codes,BarcodeEAN13,admin/codes/change_list.html,admin/change_list.html,Yes,"Monospace code display, product link"
+Comptabilite,Account/Journal/BankTx,admin/comptabilite/entry/change_list.html,admin/change_list.html,Yes,"Conditional multi-table by model type, balance color coding"
+Comptabilite,General Parent,admin/comptabilite/change_list.html,admin/change_list.html,No,"Minimal - just header override"
+Comptabilite,BankTransaction,admin/comptabilite/banktransaction/change_list.html,admin/comptabilite/change_list.html,No,"Minimal - extends parent"
+Tresorerie,CashFlow,admin/tresorerie/change_list.html,admin/change_list.html,Yes,"Amount color coding (pos/neg), nature badges, FCFA currency"
+Ventes,Sale,admin/ventes/change_list.html,admin/change_list.html,Yes,"Date range filters, status badges (OUVERTE/FERMEE), vendor link"
+Vendeurs,Vendor/User,admin/vendeurs/change_list.html,admin/change_list.html,Yes,"Commission %, status badges (actif/inactif/suspendu), employment date"
+Auth,User,admin/auth/user/change_list.html,admin/change_list.html,Yes,"Staff/Superuser badges, email links"
+Auth,Group,admin/auth/group/change_list.html,admin/change_list.html,Yes,"Permission preview (first 3 + count), user count"
+Auth,Permission,admin/auth/permission/change_list.html,admin/change_list.html,Yes,"App label badge, model badge, codename display"

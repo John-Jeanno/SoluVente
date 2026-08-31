@@ -1,0 +1,74 @@
+{% extends "vendeurs/_vendor_page_base.html" %}
+
+{% block page_title %}Historique des ventes{% endblock %}
+{% block title_text %}Historique des ventes{% endblock %}
+{% block subtitle_text %}Consultez les ventes du vendeur sur une periode recente avec les indicateurs de synthese.{% endblock %}
+
+{% block content %}
+  <section class="grid">
+    <article class="panel">
+      <h2>Filtrer la periode</h2>
+      <form method="get">
+        <div class="form-grid">
+          <div class="field">
+            <label for="jours">Periode</label>
+            <select id="jours" name="jours">
+              <option value="7"{% if jours == 7 %} selected{% endif %}>7 derniers jours</option>
+              <option value="30"{% if jours == 30 %} selected{% endif %}>30 derniers jours</option>
+              <option value="90"{% if jours == 90 %} selected{% endif %}>90 derniers jours</option>
+              <option value="365"{% if jours == 365 %} selected{% endif %}>12 derniers mois</option>
+            </select>
+          </div>
+        </div>
+        <div class="action-row">
+          <button type="submit" class="btn alt">Actualiser</button>
+        </div>
+      </form>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Montant total</div>
+          <div class="stat-value">{{ montant_total|floatformat:2 }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Nombre de ventes</div>
+          <div class="stat-value">{{ nombre_ventes }}</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Articles vendus</div>
+          <div class="stat-value">{{ nombre_articles }}</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="panel">
+      <h2>Ventes sur {{ jours }} jours</h2>
+      {% if ventes %}
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Montant</th>
+            <th>Articles</th>
+            <th>Paiement</th>
+            <th>Session</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for vente in ventes %}
+          <tr>
+            <td>{{ vente.date|date:"d/m/Y H:i" }}</td>
+            <td>{{ vente.montant|floatformat:2 }} FCFA</td>
+            <td>{{ vente.nombre_articles }}</td>
+            <td>{{ vente.get_moyen_paiement_display }}</td>
+            <td>{% if vente.caisse_session %}{{ vente.caisse_session.timestamp_ouverture|date:"d/m/Y H:i" }}{% else %}-{% endif %}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="empty">Aucune vente sur la periode selectionnee.</div>
+      {% endif %}
+    </article>
+  </section>
+{% endblock %}

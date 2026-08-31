@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block page_title %}Espace vendeur{% endblock %} | SoluVente</title>
+  <style>
+    :root {
+      --bg-1: #f8fbff;
+      --bg-2: #eef4f7;
+      --bg-3: #fff7ed;
+      --panel: #ffffff;
+      --panel-soft: #f7fbff;
+      --line: #d8e5ee;
+      --text: #16324a;
+      --muted: #62748a;
+      --accent: #0f766e;
+      --accent-alt: #2563eb;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(37, 99, 235, 0.1), transparent 30%),
+        radial-gradient(circle at top right, rgba(249, 115, 22, 0.12), transparent 28%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 56%, var(--bg-3) 100%);
+      padding: 24px;
+    }
+
+    .page-shell {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      padding: 28px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.08), rgba(255, 255, 255, 0.98) 50%, rgba(249, 115, 22, 0.08));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(15, 118, 110, 0.12);
+      color: #115e59;
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(2rem, 5vw, 3rem);
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 720px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .vendor-box {
+      min-width: 260px;
+      padding: 18px 20px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.65);
+    }
+
+    .vendor-box strong {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 1rem;
+    }
+
+    .vendor-box div {
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .nav-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 18px;
+      border-radius: 18px;
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .nav-link.active {
+      border-color: rgba(15, 118, 110, 0.24);
+      background: rgba(15, 118, 110, 0.12);
+      color: #115e59;
+    }
+
+    .nav-link.logout {
+      color: #9f1239;
+      border-color: rgba(225, 29, 72, 0.18);
+      background: #fff1f2;
+    }
+
+    .message-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .message {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      color: var(--text);
+    }
+
+    .message.success {
+      border-color: rgba(34, 197, 94, 0.18);
+      background: #effcf3;
+    }
+
+    .message.warning {
+      border-color: rgba(245, 158, 11, 0.2);
+      background: #fff7e8;
+    }
+
+    .message.error {
+      border-color: rgba(239, 68, 68, 0.18);
+      background: #fff1f2;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .panel {
+      grid-column: span 12;
+      padding: 24px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 1.1rem;
+      letter-spacing: -0.02em;
+    }
+
+    .panel p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+
+    .stat-card {
+      grid-column: span 4;
+      padding: 18px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+      border: 1px solid var(--line);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 4px;
+      background: var(--stat-accent, var(--accent));
+    }
+
+    .stats-grid > .stat-card:nth-child(1) {
+      --stat-accent: #0f766e;
+    }
+
+    .stats-grid > .stat-card:nth-child(2) {
+      --stat-accent: #2563eb;
+    }
+
+    .stats-grid > .stat-card:nth-child(3) {
+      --stat-accent: #d97706;
+    }
+
+    .stats-grid > .stat-card:nth-child(4) {
+      --stat-accent: #7c3aed;
+    }
+
+    .stats-grid > .stat-card:nth-child(5) {
+      --stat-accent: #ea580c;
+    }
+
+    .stats-grid > .stat-card:nth-child(6) {
+      --stat-accent: #0891b2;
+    }
+
+    .stat-label {
+      color: #4b5d73;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    .stat-value {
+      margin-top: 12px;
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      color: #4b5d73;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    .field input,
+    .field textarea,
+    .field select {
+      width: 100%;
+      min-height: 52px;
+      padding: 0 16px;
+      border-radius: 16px;
+      border: 1px solid #d5e2eb;
+      background: #ffffff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    .field textarea {
+      min-height: 140px;
+      padding: 14px 16px;
+      resize: vertical;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      padding: 0 18px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--text);
+      background: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), #14b8a6);
+      color: #ffffff;
+      border-color: rgba(15, 118, 110, 0.28);
+    }
+
+    .btn.alt {
+      background: linear-gradient(135deg, var(--accent-alt), #60a5fa);
+      border-color: rgba(37, 99, 235, 0.24);
+      color: #ffffff;
+    }
+
+    .btn.warning {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      border-color: rgba(217, 119, 6, 0.24);
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+      color: #4b5d73;
+    }
+
+    .summary-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .summary-row strong {
+      color: #16324a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e5edf3;
+      vertical-align: top;
+    }
+
+    th {
+      color: #466178;
+      background: #f4f8fc;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    tbody tr:hover td {
+      background: #f8fbfd;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 8px 0 2px;
+    }
+
+    @media (max-width: 920px) {
+      .stat-card {
+        grid-column: span 6;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px;
+      }
+
+      .hero,
+      .panel,
+      .stat-card {
+        padding: 18px;
+      }
+
+      .stat-card {
+        grid-column: span 12;
+      }
+    }
+  </style>
+  {% block extrahead %}{% endblock %}
+</head>
+<body>
+  <main class="page-shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">SoluVente vendeur</div>
+        <h1>{% block title_text %}Espace vendeur{% endblock %}</h1>
+        <p>{% block subtitle_text %}Gestion de la caisse et suivi des ventes du vendeur.{% endblock %}</p>
+      </div>
+
+      <aside class="vendor-box">
+        <strong>{{ vendeur.full_name }}</strong>
+        <div>Identifiant: {{ vendeur.username }}</div>
+        <div>Statut: {{ vendeur.get_statut_display }}</div>
+        <div>{% now "d/m/Y H:i" %}</div>
+      </aside>
+    </section>
+
+    <nav class="nav-grid">
+      <a class="nav-link{% if page_key == 'dashboard' %} active{% endif %}" href="/vendeur/dashboard/">Tableau de bord</a>
+      <a class="nav-link{% if page_key == 'ouverture' %} active{% endif %}" href="/vendeur/caisse/ouverture/">Ouverture caisse</a>
+      <a class="nav-link{% if page_key == 'rapport' %} active{% endif %}" href="/vendeur/caisse/rapport/">Rapport caisse</a>
+      <a class="nav-link{% if page_key == 'cloture' %} active{% endif %}" href="/vendeur/caisse/cl%C3%B4ture/">Cloture caisse</a>
+      <a class="nav-link{% if page_key == 'historique' %} active{% endif %}" href="/vendeur/historique/">Historique ventes</a>
+      <a class="nav-link logout" href="/vendeur/logout/">Deconnexion</a>
+    </nav>
+
+    {% if messages %}
+      <section class="message-list">
+        {% for message in messages %}
+          <div class="message {{ message.tags|default:'' }}">{{ message }}</div>
+        {% endfor %}
+      </section>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

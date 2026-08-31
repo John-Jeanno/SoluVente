@@ -1,0 +1,82 @@
+{% extends "module_sidebar_base.html" %}
+
+{% block module_title %}Vente Huile{% endblock %}
+{% block module_sidebar_app_label %}huile{% endblock %}
+
+{% block module_extrahead %}
+<style>
+  .module-page-shell {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+  }
+
+  .module-page-shell .wrap { max-width: 900px; margin: 0 auto; }
+  .module-page-shell .panel { background: #111827; border: 1px solid #1f2937; border-radius: 10px; padding: 14px; }
+  .module-page-shell label { display: block; margin-bottom: 6px; color: #9ca3af; }
+  .module-page-shell input,
+  .module-page-shell select,
+  .module-page-shell button { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; margin-bottom: 10px; }
+  .module-page-shell input,
+  .module-page-shell select { background: #0f172a; color: #e5e7eb; }
+  .module-page-shell button { background: #22c55e; color: #fff; font-weight: 700; cursor: pointer; }
+  .module-page-shell .top a { color: #7dd3fc; }
+  .module-page-shell .alert { padding: 10px 12px; border-radius: 8px; margin-bottom: 10px; font-weight: 700; }
+  .module-page-shell .ok { background: rgba(34,197,94,.15); border: 1px solid rgba(34,197,94,.4); color: #86efac; }
+  .module-page-shell .ko { background: rgba(239,68,68,.15); border: 1px solid rgba(239,68,68,.4); color: #fca5a5; }
+  .module-page-shell a { color: #7dd3fc; }
+</style>
+{% endblock %}
+
+{% block module_content %}
+  <div class="wrap">
+    <div class="top"><a href="/huile/">Retour tableau de bord</a></div>
+    <h1>Nouvelle vente d'huile</h1>
+    <div class="panel">
+      {% if message %}<div class="alert {% if message_type == 'danger' %}ko{% else %}ok{% endif %}">{{ message }}</div>{% endif %}
+
+      {% if setup_required %}
+      <p>Configuration requise. <a href="/huile/">Initialiser le stock huile</a>.</p>
+      {% endif %}
+
+      <form method="post" action="/huile/pos/">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="vente">
+
+        <label>Produit</label>
+        <select name="produit_id" required>
+          <option value="">-- Sélectionner --</option>
+          {% for produit in produits %}
+          <option value="{{ produit.id }}">{{ produit.marque }} {{ produit.nom }} - stock {{ produit.stock_unites }} - vente {{ produit.prix_vente_unitaire|floatformat:0 }} FCFA</option>
+          {% endfor %}
+        </select>
+
+        <label>Quantité</label>
+        <input type="number" step="1" min="1" name="quantite_unites" required>
+
+        <label>Prix unitaire (FCFA)</label>
+        <input type="number" step="0.01" min="1" name="prix_unitaire" required>
+
+        <label>Mode de paiement</label>
+        <select name="mode_paiement">
+          {% for value, label in modes %}
+          <option value="{{ value }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+
+        <label>Client</label>
+        <input type="text" name="client_info" maxlength="200">
+
+        <label>Immatriculation</label>
+        <input type="text" name="immatriculation" maxlength="30">
+
+        <label>Notes</label>
+        <input type="text" name="notes">
+
+        <button type="submit">Enregistrer la vente</button>
+      </form>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "admin/change_list.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+{% include "admin/carburant/_shared_change_list_style.html" %}
+{% endblock %}
+
+{% block object-tools-items %}
+{{ block.super }}
+<li><a href="/gaz/pos/">Nouvelle vente gaz</a></li>
+<li><a href="/gaz/rapport-journalier/" target="_blank">Rapport journalier</a></li>
+{% endblock %}

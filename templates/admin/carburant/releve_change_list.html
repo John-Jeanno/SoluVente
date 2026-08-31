@@ -1,0 +1,28 @@
+{% extends "admin/change_list.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+{% include "admin/carburant/_shared_change_list_style.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="module" style="margin-bottom: 1rem;">
+  <form method="get" action="/carburant/rapport-journalier/" target="_blank" style="padding: 1rem; display:flex; gap:0.75rem; align-items:end; flex-wrap:wrap;">
+    <div>
+      <label style="display:block; margin-bottom:0.35rem;">Pompe</label>
+      <select name="pompe">
+        {% for pompe in pompes %}
+        <option value="{{ pompe.id }}">{{ pompe.nom }} — {{ pompe.citerne.get_type_carburant_display }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label style="display:block; margin-bottom:0.35rem;">Date</label>
+      <input type="date" name="date" value="{{ default_report_date }}">
+    </div>
+    <button type="submit" class="button">Imprimer le rapport journalier</button>
+  </form>
+</div>
+
+{{ block.super }}
+{% endblock %}

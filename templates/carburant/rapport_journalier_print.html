@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapport journalier pompe</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #111827; margin: 24px; }
+    h1 { margin: 0 0 6px 0; }
+    .muted { color: #6b7280; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0 20px; }
+    .kpi { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 14px; min-width: 180px; }
+    .kpi .v { font-size: 1.4rem; font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    th, td { border: 1px solid #d1d5db; padding: 8px; text-align: left; }
+    th { background: #f3f4f6; }
+    .top-form { margin: 14px 0 20px; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; }
+    .top-form label { font-size: 0.85rem; margin-right: 6px; }
+    .top-form select, .top-form input { margin-right: 10px; padding: 6px 8px; }
+    .print-btn { background: #0ea5e9; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; font-weight: 700; }
+    @media print {
+      .no-print { display: none !important; }
+      body { margin: 8mm; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Rapport journalier par pompe</h1>
+  <div class="muted">
+    {% if selected_pompe %}
+      Pompe: <strong>{{ selected_pompe.nom }}</strong> ({{ selected_pompe.citerne.get_type_carburant_display }})
+      | Date: <strong>{{ selected_date|date:"d/m/Y" }}</strong>
+    {% else %}
+      Aucune pompe sélectionnée.
+    {% endif %}
+  </div>
+
+  <div class="top-form no-print">
+    <form method="get" action="">
+      <label>Pompe</label>
+      <select name="pompe">
+        {% for pompe in pompes %}
+          <option value="{{ pompe.id }}" {% if selected_pompe and pompe.id == selected_pompe.id %}selected{% endif %}>{{ pompe.nom }} — {{ pompe.citerne.get_type_carburant_display }}</option>
+        {% endfor %}
+      </select>
+      <label>Date</label>
+      <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+      <button type="submit" class="print-btn">Actualiser</button>
+      <button type="button" onclick="window.print()" class="print-btn" style="background:#22c55e;">Imprimer</button>
+    </form>
+  </div>
+
+  <div class="row">
+    <div class="kpi">
+      <div class="muted">Nombre de ventes</div>
+      <div class="v">{{ ventes|length }}</div>
+    </div>
+    <div class="kpi">
+      <div class="muted">Total litres</div>
+      <div class="v">{{ total_litres|floatformat:3 }} L</div>
+    </div>
+    <div class="kpi">
+      <div class="muted">Total montant</div>
+      <div class="v">{{ total_montant|floatformat:0 }} FCFA</div>
+    </div>
+    <div class="kpi">
+      <div class="muted">Statut relevé</div>
+      <div class="v">{% if releve %}{{ releve.get_statut_display }}{% else %}Non clôturé{% endif %}</div>
+    </div>
+  </div>
+
+  <h2>Services pompistes</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Pompiste</th>
+        <th>Début</th>
+        <th>Fin</th>
+        <th>Durée</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for affectation in affectations_jour %}
+      <tr>
+        <td>{{ affectation.pompiste.full_name }}</td>
+        <td>{{ affectation.start_time|date:"H:i" }}</td>
+        <td>{% if affectation.end_time %}{{ affectation.end_time|date:"H:i" }}{% else %}-{% endif %}</td>
+        <td>{{ affectation.duration_hours|floatformat:2 }} h</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="4" style="text-align:center;color:#6b7280;">Aucune affectation sur cette date.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Heure</th>
+        <th>Référence</th>
+        <th>Litres</th>
+        <th>Prix/L</th>
+        <th>Montant</th>
+        <th>Paiement</th>
+        <th>Plaque</th>
+        <th>Pompiste</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in ventes %}
+      <tr>
+        <td>{{ v.date|date:"H:i:s" }}</td>
+        <td>{{ v.reference }}</td>
+        <td>{{ v.litres_vendus|floatformat:3 }}</td>
+        <td>{{ v.prix_unitaire|floatformat:2 }}</td>
+        <td>{{ v.montant_total|floatformat:0 }}</td>
+        <td>{{ v.get_mode_paiement_display }}</td>
+        <td>{{ v.plaque_vehicule|default:"-" }}</td>
+        <td>{% if v.affectation %}{{ v.affectation.pompiste.full_name }}{% elif v.vendeur %}{{ v.vendeur.full_name }}{% else %}-{% endif %}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="8" style="text-align:center;color:#6b7280;">Aucune vente pour cette sélection.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

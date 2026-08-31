@@ -1,0 +1,43 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% block module_title %}{% endblock %}{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+{% block module_extrahead %}{% endblock %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const appLabel = `{% block module_sidebar_app_label %}{% endblock %}`.trim();
+    if (!appLabel) return;
+
+    const card = document.querySelector(`.sidebar-nav-app[data-app-label="${appLabel}"]`);
+    if (!card) return;
+
+    const header = card.querySelector('.app-header');
+    const modelList = card.querySelector('.model-list');
+    const toggleBtn = card.querySelector('.toggle-btn');
+
+    card.classList.add('active');
+    card.classList.add('active-app');
+
+    if (header) {
+      header.setAttribute('aria-expanded', 'true');
+    }
+
+    if (modelList) {
+      card.classList.add('open');
+      modelList.setAttribute('aria-hidden', 'false');
+    }
+
+    if (toggleBtn) {
+      toggleBtn.textContent = '▴';
+    }
+  });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="module-page-shell">
+  {% block module_content %}{% endblock %}
+</div>
+{% endblock %}

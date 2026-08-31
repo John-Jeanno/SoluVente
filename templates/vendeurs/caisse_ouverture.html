@@ -1,0 +1,46 @@
+{% extends "vendeurs/_vendor_page_base.html" %}
+
+{% block page_title %}Ouverture de caisse{% endblock %}
+{% block title_text %}Ouverture de caisse{% endblock %}
+{% block subtitle_text %}Enregistrez le fonds de caisse de depart avant de commencer les ventes.{% endblock %}
+
+{% block content %}
+  <section class="grid">
+    <article class="panel">
+      <h2>Nouvelle session de caisse</h2>
+      <p>Saisissez le montant disponible au depart et, si besoin, une note d'ouverture pour tracer le demarrage de la session.</p>
+
+      <form method="post">
+        {% csrf_token %}
+        <div class="form-grid" style="margin-top: 18px;">
+          <div class="field">
+            <label for="montant">Montant d'ouverture</label>
+            <input id="montant" type="number" name="montant" min="0" step="0.01" value="0.00" required>
+          </div>
+          <div class="field">
+            <label for="resume">Resume</label>
+            <input id="resume" type="text" value="Session de caisse du jour" readonly>
+          </div>
+          <div class="field full">
+            <label for="notes">Notes d'ouverture</label>
+            <textarea id="notes" name="notes" placeholder="Exemple: fond de caisse verifie, caisse remise au vendeur en debut de service."></textarea>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button type="submit" class="btn primary">Ouvrir la caisse</button>
+          <a href="/vendeur/dashboard/" class="btn">Retour au tableau de bord</a>
+        </div>
+      </form>
+    </article>
+
+    <article class="panel">
+      <h2>Bonnes pratiques</h2>
+      <div class="summary-list">
+        <div class="summary-row"><span>Verifier le fond de caisse</span><strong>Avant toute vente</strong></div>
+        <div class="summary-row"><span>Documenter les ecarts</span><strong>Dans les notes</strong></div>
+        <div class="summary-row"><span>Lancer le POS</span><strong>Apres ouverture</strong></div>
+      </div>
+    </article>
+  </section>
+{% endblock %}

@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tableau de bord vendeur | SoluVente</title>
+  <style>
+    :root {
+      --bg-1: #f8fbff;
+      --bg-2: #eef4f7;
+      --bg-3: #fff7ed;
+      --panel: #ffffff;
+      --panel-soft: #f7fbff;
+      --line: #d8e5ee;
+      --text: #16324a;
+      --muted: #62748a;
+      --accent: #0f766e;
+      --accent-strong: #115e59;
+      --accent-soft: rgba(15, 118, 110, 0.12);
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(14, 165, 233, 0.12), transparent 30%),
+        radial-gradient(circle at top right, rgba(249, 115, 22, 0.12), transparent 28%),
+        linear-gradient(180deg, var(--bg-1) 0%, var(--bg-2) 58%, var(--bg-3) 100%);
+      padding: 28px;
+    }
+
+    .dashboard-shell {
+      width: min(1180px, 100%);
+      margin: 0 auto;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+      padding: 28px;
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.08), rgba(255, 255, 255, 0.98) 48%, rgba(249, 115, 22, 0.08));
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+      font-size: 0.8rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 14px 0 8px;
+      font-size: clamp(2rem, 5vw, 3rem);
+      letter-spacing: -0.04em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 620px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .status-box {
+      min-width: 260px;
+      padding: 18px 20px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.6);
+    }
+
+    .status-box strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 1rem;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(22, 163, 74, 0.12);
+      color: #166534;
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .status-pill-muted {
+      background: #edf2f7;
+      color: #475569;
+    }
+
+    .message-list {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .message {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: #ffffff;
+      box-shadow: var(--shadow);
+      color: var(--text);
+    }
+
+    .message.success {
+      border-color: rgba(34, 197, 94, 0.18);
+      background: #effcf3;
+    }
+
+    .message.warning {
+      border-color: rgba(245, 158, 11, 0.2);
+      background: #fff7e8;
+    }
+
+    .message.error {
+      border-color: rgba(239, 68, 68, 0.2);
+      background: #fff1f2;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 50px;
+      padding: 0 18px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--text);
+      background: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.06);
+    }
+
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), #14b8a6);
+      color: #ffffff;
+      border-color: rgba(15, 118, 110, 0.3);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .metric {
+      grid-column: span 3;
+      padding: 22px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #ffffff 0%, #f7fbff 100%);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .metric::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 5px;
+      background: var(--metric-accent, var(--accent));
+    }
+
+    .grid > .metric:nth-of-type(1) {
+      --metric-accent: #0f766e;
+    }
+
+    .grid > .metric:nth-of-type(2) {
+      --metric-accent: #2563eb;
+    }
+
+    .grid > .metric:nth-of-type(3) {
+      --metric-accent: #d97706;
+    }
+
+    .grid > .metric:nth-of-type(4) {
+      --metric-accent: #7c3aed;
+    }
+
+    .metric-label {
+      color: var(--muted);
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      font-weight: 700;
+    }
+
+    .metric-value {
+      margin-top: 14px;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: -0.04em;
+    }
+
+    .panel {
+      grid-column: span 12;
+      padding: 24px;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .panel h2 {
+      margin: 0 0 16px;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+    }
+
+    .summary-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.22);
+      color: #4b5d73;
+    }
+
+    .summary-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .summary-row strong {
+      color: #16324a;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 14px 12px;
+      text-align: left;
+      border-bottom: 1px solid #e5edf3;
+    }
+
+    th {
+      color: #466178;
+      background: #f4f8fc;
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+
+    tbody tr:hover td {
+      background: #f8fbfd;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 8px 0 2px;
+    }
+
+    @media (max-width: 920px) {
+      .metric {
+        grid-column: span 6;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 14px;
+      }
+
+      .hero, .metric, .panel {
+        padding: 18px;
+      }
+
+      .metric {
+        grid-column: span 12;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="dashboard-shell">
+    <section class="hero">
+      <div>
+        <div class="eyebrow">SoluVente vendeur</div>
+        <h1>{{ vendeur.full_name }}</h1>
+        <p>Vue synthetique de l'activite du vendeur avec la caisse en cours, les indicateurs de vente et les derniers encaissements enregistres.</p>
+      </div>
+
+      <aside class="status-box">
+        <strong>Session de caisse</strong>
+        {% if caisse_active %}
+          <div class="status-pill">Ouverte</div>
+          <div style="margin-top:12px; color: var(--muted);">Ouverture: {{ caisse_active.timestamp_ouverture|date:"d/m/Y H:i" }}</div>
+          <div style="margin-top:6px; color: var(--muted);">Montant d'ouverture: {{ caisse_active.montant_ouverture|floatformat:2 }} FCFA</div>
+        {% else %}
+          <div class="status-pill status-pill-muted">Aucune caisse ouverte</div>
+        {% endif %}
+      </aside>
+    </section>
+
+    {% if messages %}
+    <section class="message-list">
+      {% for message in messages %}
+      <div class="message {{ message.tags|default:'' }}">{{ message }}</div>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="action-row">
+      {% if caisse_active %}
+      <a href="{% url 'ventes:pos' %}" class="btn primary">Aller à la caisse</a>
+      <a href="{% url 'rapport_caisse' %}" class="btn primary">Rapport de caisse</a>
+      <a href="{% url 'caisse_clôture' %}" class="btn">Clôturer la caisse</a>
+      <a href="{% url 'historique_ventes' %}" class="btn">Historique des ventes</a>
+      {% else %}
+      <a href="{% url 'caisse_ouverture' %}" class="btn primary">Ouvrir une caisse</a>
+      <a href="{% url 'ventes:pos' %}" class="btn">Retour au POS</a>
+      {% endif %}
+    </section>
+
+    <section class="grid">
+      <article class="metric">
+        <div class="metric-label">Ventes du jour</div>
+        <div class="metric-value">{{ today_sales|floatformat:2 }}</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Transactions</div>
+        <div class="metric-value">{{ today_count }}</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Articles vendus</div>
+        <div class="metric-value">{{ today_articles }}</div>
+      </article>
+      <article class="metric">
+        <div class="metric-label">Semaine / Mois</div>
+        <div class="metric-value" style="font-size:1.35rem; line-height:1.35;">{{ week_sales|floatformat:2 }}<br>{{ month_sales|floatformat:2 }}</div>
+      </article>
+
+      <article class="panel" style="grid-column: span 4;">
+        <h2>Resume vendeur</h2>
+        <div class="summary-list">
+          <div class="summary-row"><span>Vendeur</span><strong>{{ vendeur.full_name }}</strong></div>
+          <div class="summary-row"><span>Identifiant</span><strong>{{ vendeur.username }}</strong></div>
+          <div class="summary-row"><span>Email</span><strong>{{ vendeur.email }}</strong></div>
+          <div class="summary-row"><span>Telephone</span><strong>{{ vendeur.phone|default:"-" }}</strong></div>
+          <div class="summary-row"><span>Statut</span><strong>{{ vendeur.get_statut_display }}</strong></div>
+        </div>
+      </article>
+
+      <article class="panel" style="grid-column: span 8;">
+        <h2>Dernieres ventes</h2>
+        {% if recent_sales %}
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Date</th>
+              <th>Client</th>
+              <th>Total</th>
+              <th>Statut</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sale in recent_sales %}
+            <tr>
+              <td>#{{ sale.id }}</td>
+              <td>{{ sale.date|date:"d/m/Y H:i" }}</td>
+              <td>{% if sale.customer %}{{ sale.customer.name }}{% else %}Comptant{% endif %}</td>
+              <td>{{ sale.total|floatformat:2 }} FCFA</td>
+              <td>{{ sale.status }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+        <div class="empty">Aucune vente recente pour ce vendeur.</div>
+        {% endif %}
+      </article>
+    </section>
+  </main>
+</body>
+</html>

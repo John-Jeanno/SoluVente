@@ -1,0 +1,75 @@
+{% extends "admin/base.html" %}
+{% load i18n admin_urls static admin_modify %}
+
+{% block title %}
+  {% if add %}Ajouter {{ opts.verbose_name }}{% else %}{% firstof original opts.verbose_name %}{% endif %} - SoluVente Admin
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+{{ media }}
+<style>
+  .errornote {
+    padding: 0.9rem 1rem;
+    border-radius: var(--radius);
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    color: #fecaca;
+    margin-bottom: 1rem;
+    font-weight: 700;
+  }
+
+  .breadcrumbs,
+  .object-tools {
+    display: none;
+  }
+
+  .submit-row {
+    margin-top: 0;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="content-header">
+  {% block content_title %}
+  <h1 class="content-title">
+    {% if add %}
+      ➕ Ajouter {{ opts.verbose_name }}
+    {% else %}
+      ✏️ Modifier {{ opts.verbose_name }}
+    {% endif %}
+  </h1>
+  <p class="content-subtitle">{{ opts.app_label|capfirst }}</p>
+  {% endblock %}
+</div>
+
+<form {% if adminform.form.is_multipart %}enctype="multipart/form-data"{% endif %} action="{{ form_url }}" method="post" id="{{ opts.model_name }}_form" novalidate>
+  {% csrf_token %}
+  {% if is_popup %}<input type="hidden" name="_popup" value="1">{% endif %}
+  {% if to_field %}<input type="hidden" name="_to_field" value="{{ to_field }}">{% endif %}
+
+  {% if errors %}
+  <div class="card">
+    <p class="errornote">Veuillez corriger les erreurs ci-dessous.</p>
+    {{ adminform.form.non_field_errors }}
+  </div>
+  {% endif %}
+
+  {% for fieldset in adminform %}
+  <div class="module">
+    {% include "admin/includes/fieldset.html" %}
+  </div>
+  {% endfor %}
+
+  {% for inline_admin_formset in inline_admin_formsets %}
+  <div class="module">
+    {% include inline_admin_formset.opts.template %}
+  </div>
+  {% endfor %}
+
+  <div class="card">
+    {% submit_row %}
+  </div>
+</form>
+{% endblock %}

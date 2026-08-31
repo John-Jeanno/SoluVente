@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rapport journalier huile</title>
+  <style>
+    body { font-family: Arial, sans-serif; color: #111827; margin: 24px; }
+    h1 { margin: 0 0 6px 0; }
+    .muted { color: #6b7280; }
+    .row { display: flex; gap: 16px; flex-wrap: wrap; margin: 12px 0 20px; }
+    .kpi { border: 1px solid #d1d5db; border-radius: 8px; padding: 10px 14px; min-width: 180px; }
+    .kpi .v { font-size: 1.4rem; font-weight: 800; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; }
+    th, td { border: 1px solid #d1d5db; padding: 8px; text-align: left; }
+    th { background: #f3f4f6; }
+    .top-form { margin: 14px 0 20px; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; }
+    .top-form label { font-size: 0.85rem; margin-right: 6px; }
+    .top-form select, .top-form input { margin-right: 10px; padding: 6px 8px; }
+    .print-btn { background: #0ea5e9; color: #fff; border: none; border-radius: 6px; padding: 8px 12px; cursor: pointer; font-weight: 700; }
+    @media print {
+      .no-print { display: none !important; }
+      body { margin: 8mm; }
+    }
+  </style>
+</head>
+<body>
+  <h1>Rapport journalier huile</h1>
+  <div class="muted">
+    {% if selected_product %}
+      Produit: <strong>{{ selected_product.marque }} {{ selected_product.nom }}</strong>
+      | Date: <strong>{{ selected_date|date:"d/m/Y" }}</strong>
+    {% else %}
+      Aucun produit sélectionné.
+    {% endif %}
+  </div>
+
+  <div class="top-form no-print">
+    <form method="get" action="">
+      <label>Produit</label>
+      <select name="produit">
+        {% for produit in produits %}
+          <option value="{{ produit.id }}" {% if selected_product and produit.id == selected_product.id %}selected{% endif %}>{{ produit.marque }} {{ produit.nom }}</option>
+        {% endfor %}
+      </select>
+      <label>Date</label>
+      <input type="date" name="date" value="{{ selected_date|date:'Y-m-d' }}">
+      <button type="submit" class="print-btn">Actualiser</button>
+      <button type="button" onclick="window.print()" class="print-btn" style="background:#22c55e;">Imprimer</button>
+    </form>
+  </div>
+
+  <div class="row">
+    <div class="kpi"><div class="muted">Nombre de ventes</div><div class="v">{{ ventes|length }}</div></div>
+    <div class="kpi"><div class="muted">Unités vendues</div><div class="v">{{ total_quantite }}</div></div>
+    <div class="kpi"><div class="muted">Litres vendus</div><div class="v">{{ total_litres|floatformat:2 }} L</div></div>
+    <div class="kpi"><div class="muted">Total montant</div><div class="v">{{ total_montant|floatformat:0 }} FCFA</div></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Heure</th>
+        <th>Référence</th>
+        <th>Quantité</th>
+        <th>Prix unitaire</th>
+        <th>Montant</th>
+        <th>Paiement</th>
+        <th>Client</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in ventes %}
+      <tr>
+        <td>{{ item.date|date:"H:i:s" }}</td>
+        <td>{{ item.reference }}</td>
+        <td>{{ item.quantite_unites }}</td>
+        <td>{{ item.prix_unitaire|floatformat:0 }}</td>
+        <td>{{ item.montant_total|floatformat:0 }}</td>
+        <td>{{ item.get_mode_paiement_display }}</td>
+        <td>{{ item.client_info|default:'-' }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" style="text-align:center;color:#6b7280;">Aucune vente pour cette sélection.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

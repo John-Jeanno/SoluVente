@@ -1,0 +1,113 @@
+{% extends "achats/_print_document_base.html" %}
+
+{% block title %}Bon de commande #{{ order.id }}{% endblock %}
+
+{% block theme_class %}theme-order{% endblock %}
+
+{% block document_title %}Bon de commande{% endblock %}
+
+{% block document_subtitle %}Document fournisseur etabli pour approvisionnement, validation et impression au format papier.{% endblock %}
+
+{% block document_reference %}BC-{{ order.id }}{% endblock %}
+
+{% block document_meta %}
+  <div>Date emission: {{ order.date|date:"d/m/Y" }}</div>
+  <div>Statut: {{ order.get_status_display }}</div>
+  <div>Lignes: {{ lines|length }}</div>
+{% endblock %}
+
+{% block details %}
+  <div class="detail-grid">
+    <section class="detail-card">
+      <h2>Fournisseur</h2>
+      <div class="detail-list">
+        <div class="detail-line"><span class="detail-label">Nom</span><span class="detail-value">{{ order.supplier.name }}</span></div>
+        <div class="detail-line"><span class="detail-label">Email</span><span class="detail-value">{{ order.supplier.email|default:"-" }}</span></div>
+        <div class="detail-line"><span class="detail-label">Telephone</span><span class="detail-value">{{ order.supplier.phone|default:"-" }}</span></div>
+        <div class="detail-line"><span class="detail-label">Conditions</span><span class="detail-value">{{ order.supplier.payment_terms|default:"Standard" }}</span></div>
+      </div>
+    </section>
+
+    <section class="detail-card">
+      <h2>Resume commande</h2>
+      <div class="detail-list">
+        <div class="detail-line"><span class="detail-label">Reference</span><span class="detail-value">BC-{{ order.id }}</span></div>
+        <div class="detail-line"><span class="detail-label">Date</span><span class="detail-value">{{ order.date|date:"d/m/Y" }}</span></div>
+        <div class="detail-line"><span class="detail-label">Statut</span><span class="detail-value"><span class="badge">{{ order.get_status_display }}</span></span></div>
+        <div class="detail-line"><span class="detail-label">Montant</span><span class="detail-value">{{ total|floatformat:2 }} FCFA</span></div>
+      </div>
+    </section>
+
+    <section class="detail-card wide">
+      <h2>Instructions et notes</h2>
+      <div class="note-box">{{ order.notes|default:"Aucune instruction particuliere pour cette commande." }}</div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block lines %}
+  <section class="lines-card">
+    <div class="lines-card-header">
+      <h2>Articles commandes</h2>
+      <div class="badge">{{ lines|length }} ligne{{ lines|length|pluralize }}</div>
+    </div>
+    <table class="lines-table">
+      <thead>
+        <tr>
+          <th>Produit</th>
+          <th>Quantite</th>
+          <th class="text-right">Prix unitaire</th>
+          <th class="text-right">Montant</th>
+          <th class="text-right">Recu</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for line in lines %}
+        <tr>
+          <td>{{ line.product.name }}</td>
+          <td>{{ line.quantity }}</td>
+          <td class="text-right">{{ line.unit_price|floatformat:2 }}</td>
+          <td class="text-right">{{ line.total|floatformat:2 }}</td>
+          <td class="text-right">{{ line.received_quantity }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">Aucune ligne de commande.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+{% endblock %}
+
+{% block summary %}
+  <div class="summary-grid">
+    <section class="summary-card">
+      <h2>Suivi reception</h2>
+      <div class="detail-list">
+        <div class="detail-line"><span class="detail-label">Articles recus</span><span class="detail-value">{% for line in lines %}{{ line.received_quantity }}{% if not forloop.last %} / {% endif %}{% empty %}0{% endfor %}</span></div>
+        <div class="detail-line"><span class="detail-label">Nb. receptions</span><span class="detail-value">{{ order.receptions.count }}</span></div>
+      </div>
+    </section>
+    <section class="summary-card emphasis">
+      <h2>Montant total de la commande</h2>
+      <div class="summary-total">
+        <div class="summary-total-label">Total TTC estime</div>
+        <div class="summary-total-value">{{ total|floatformat:2 }} FCFA</div>
+      </div>
+    </section>
+  </div>
+{% endblock %}
+
+{% block signatures %}
+  <div class="signatures">
+    <section class="signature-card">
+      <h2>Validation achats</h2>
+      <div class="signature-line">Nom, signature et date</div>
+    </section>
+    <section class="signature-card">
+      <h2>Visa fournisseur</h2>
+      <div class="signature-line">Cachet et signature</div>
+    </section>
+  </div>
+{% endblock %}

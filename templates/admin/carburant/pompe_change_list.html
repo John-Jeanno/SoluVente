@@ -1,0 +1,29 @@
+{% extends "admin/change_list.html" %}
+
+{% block extrahead %}
+{{ block.super }}
+{% include "admin/carburant/_shared_change_list_style.html" %}
+
+<style>
+
+  #result_list .field-nom {
+    min-width: 230px;
+    white-space: nowrap;
+  }
+
+  #result_list .field-citerne_nom {
+    min-width: 230px;
+  }
+
+  #result_list .field-type_carburant_display {
+    min-width: 200px;
+    white-space: nowrap;
+  }
+
+  #result_list .field-index_compteur_fmt {
+    min-width: 230px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+{% endblock %}
